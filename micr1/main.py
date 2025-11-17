@@ -1,14 +1,10 @@
 from Models import Users
-from Models import Department
-from Models import Classes
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
 from Database.connection import engine, Base
 from Routes import UserRoutes
-from Routes import DepatementRoute
-from Routes import ClassesRoute
-app=FastAPI()
 
+app = FastAPI(title="Auth API")
 
 app.add_middleware(
     CORSMiddleware,
@@ -19,6 +15,8 @@ app.add_middleware(
 )
 
 app.include_router(UserRoutes.router)
-app.include_router(DepatementRoute.router)
-app.include_router(ClassesRoute.router)
 Base.metadata.create_all(bind=engine)
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)

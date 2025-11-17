@@ -53,7 +53,7 @@ export default function UsersList() {
         console.log(role)
         if (!token) return setError("No token found. Please login.");
         try {
-            const res = await fetch("http://localhost:8000/fetch_all_users", {
+            const res = await fetch("http://localhost:8001/fetch_all_users", {
                 headers: { Authorization: `Bearer ${token}` }
             });
             if (!res.ok) throw new Error("Failed to fetch users");
@@ -274,7 +274,7 @@ export default function UsersList() {
                             </thead>
                             <tbody className="bg-white divide-y divide-gray-200">
                                 {filteredUsers.map((user, index) => (
-                                    <tr key={user.user_id} className={`hover:bg-gray-50 ${index % 2 === 1 ? 'bg-orange-50' : ''}`}>
+                                    <tr key={user.user_id} className={`${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'} hover:bg-gray-100`}>
                                         <td className="px-6 py-4 whitespace-nowrap">
                                             <div className="flex items-center">
                                                 <img

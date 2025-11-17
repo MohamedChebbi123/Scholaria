@@ -37,14 +37,14 @@ export default function ProfessorNavbar() {
   };
 
   return (
-    <nav className="bg-gradient-to-r from-slate-900 via-blue-900 to-indigo-900 backdrop-blur-xl bg-opacity-95 border-b border-white/20 shadow-2xl sticky top-0 z-50">
+  <nav className="bg-slate-900/95 backdrop-blur-sm border-b border-white/10 shadow sticky top-0 z-50">
       <div className="container mx-auto px-6 py-4">
         <div className="flex items-center justify-between">
           {/* Enhanced Logo */}
           <Link href="/professor/dashboard" className="flex items-center space-x-3 group">
             <div className="relative">
-              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 rounded-xl blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
-              <div className="relative w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform duration-200 shadow-lg">
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 rounded-xl blur opacity-10 group-hover:opacity-20 transition duration-300"></div>
+              <div className="relative w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg flex items-center justify-center group-hover:scale-102 transition-transform duration-200 shadow-sm">
                 <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                 </svg>
@@ -59,54 +59,14 @@ export default function ProfessorNavbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <div className="hidden lg:flex items-center space-x-2">
-            <Link href="/professor/dashboard" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
+          <div className="hidden lg:flex items-center space-x-3">
+            <Link href="/professor_classes" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
               <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
               <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
                 <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                 </svg>
-                <span className="font-medium">Dashboard</span>
-              </div>
-            </Link>
-            
-            <Link href="/professor/courses" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
-              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
-                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-                </svg>
-                <span className="font-medium">Courses</span>
-              </div>
-            </Link>
-            
-            <Link href="/professor/students" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
-              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
-                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
-                </svg>
-                <span className="font-medium">Students</span>
-              </div>
-            </Link>
-            
-            <Link href="/professor/assignments" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
-              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
-                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                </svg>
-                <span className="font-medium">Assignments</span>
-              </div>
-            </Link>
-            
-            <Link href="/ChooseSubject" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
-              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
-                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                </svg>
-                <span className="font-medium">choose subject</span>
+                <span className="font-medium">view classes</span>
               </div>
             </Link>
           </div>
@@ -117,14 +77,14 @@ export default function ProfessorNavbar() {
             <div className="relative">
               <button
                 onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="group flex items-center space-x-3 text-white hover:bg-white/10 px-3 py-2 rounded-xl transition-all duration-200 border border-white/10 hover:border-white/20"
+                className="group flex items-center space-x-3 text-white hover:bg-white/6 px-3 py-2 rounded-md transition-all duration-200 border border-white/10"
               >
                 <div className="relative">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
                   <img
                     src={user?.profile_picture || "/default-avatar.png"}
                     alt="Profile"
-                    className="relative w-10 h-10 rounded-full border-2 border-white/20 group-hover:border-white/40 transition-colors object-cover shadow-lg"
+                    className="relative w-10 h-10 rounded-full border border-white/20 transition-colors object-cover shadow-sm"
                   />
                   <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 border-2 border-slate-900 rounded-full shadow-sm"></div>
                 </div>

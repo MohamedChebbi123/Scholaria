@@ -88,12 +88,12 @@ export default function UserRegistration() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+  <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
       {/* Enhanced background decorative elements */}
       <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-r from-pink-400 via-yellow-400 to-orange-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-gradient-to-r from-indigo-400 via-green-400 to-teal-400 rounded-full mix-blend-multiply filter blur-xl opacity-30"></div>
+  <div className="absolute -top-44 -right-44 w-80 h-80 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 rounded-full mix-blend-multiply filter blur-xl opacity-8"></div>
+  <div className="absolute -bottom-40 -left-40 w-80 h-80 bg-gradient-to-r from-pink-400 via-yellow-400 to-orange-400 rounded-full mix-blend-multiply filter blur-xl opacity-8"></div>
+  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-gradient-to-r from-indigo-400 via-green-400 to-teal-400 rounded-full mix-blend-multiply filter blur-xl opacity-8"></div>
         
         {/* Additional floating elements */}
         <div className="absolute top-20 left-20 w-32 h-32 bg-gradient-to-r from-blue-300 to-purple-300 rounded-full opacity-20"></div>
@@ -116,12 +116,12 @@ export default function UserRegistration() {
           <div className="w-32 h-1 bg-gradient-to-r from-green-500 via-blue-500 to-purple-500 mx-auto rounded-full mt-4"></div>
         </div>
 
-        <div className="bg-white/90 backdrop-blur-xl shadow-2xl rounded-3xl p-10 border border-white/30 relative overflow-hidden">
+  <div className="bg-white p-8 shadow-md rounded-xl border border-gray-100 relative overflow-hidden">
           {/* Decorative gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-br from-white/20 via-transparent to-blue-50/30 pointer-events-none"></div>
-          <div className="absolute top-4 right-4 w-20 h-20 bg-gradient-to-r from-green-400/20 to-blue-400/20 rounded-full"></div>
-          <div className="absolute bottom-4 left-4 w-16 h-16 bg-gradient-to-r from-purple-400/20 to-pink-400/20 rounded-full"></div>
-          <div className="absolute top-1/2 left-4 w-12 h-12 bg-gradient-to-r from-yellow-400/20 to-orange-400/20 rounded-full"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-white/10 via-transparent to-blue-50/10 pointer-events-none"></div>
+          <div className="absolute top-4 right-4 w-12 h-12 bg-gradient-to-r from-green-400/10 to-blue-400/10 rounded-full"></div>
+          <div className="absolute bottom-4 left-4 w-12 h-12 bg-gradient-to-r from-purple-400/10 to-pink-400/10 rounded-full"></div>
+          <div className="absolute top-1/2 left-4 w-10 h-10 bg-gradient-to-r from-yellow-400/10 to-orange-400/10 rounded-full"></div>
           {/* Enhanced Message Display */}
           {message.type && (
             <div className={`p-6 rounded-2xl border-l-4 mb-8 relative overflow-hidden backdrop-blur-sm transition-all duration-500 transform ${
@@ -192,7 +192,7 @@ export default function UserRegistration() {
                     value={first_name}
                     onChange={(e) => setFirstName(e.target.value)}
                     required
-                    className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 placeholder-gray-500 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl"
+                    className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 placeholder-gray-500 text-gray-800 font-medium"
                     placeholder="Enter your first name"
                   />
                 </div>
@@ -214,7 +214,7 @@ export default function UserRegistration() {
                     value={last_name}
                     onChange={(e) => setLastName(e.target.value)}
                     required
-                    className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 placeholder-gray-500 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl"
+                    className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 placeholder-gray-500 text-gray-800 font-medium"
                     placeholder="Enter your last name"
                   />
                 </div>
@@ -266,7 +266,7 @@ export default function UserRegistration() {
                     required
                     min="16"
                     max="100"
-                    className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 placeholder-gray-500 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl"
+                    className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 placeholder-gray-500 text-gray-800 font-medium"
                     placeholder="Enter your age"
                   />
                 </div>
@@ -290,7 +290,7 @@ export default function UserRegistration() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 placeholder-gray-500 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl"
+                    className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 placeholder-gray-500 text-gray-800 font-medium"
                   placeholder="Enter your email address"
                 />
               </div>
@@ -313,7 +313,7 @@ export default function UserRegistration() {
                   value={phone_number}
                   onChange={(e) => setPhoneNumber(e.target.value)}
                   required
-                  className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 placeholder-gray-500 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl"
+                  className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 placeholder-gray-500 text-gray-800 font-medium"
                   placeholder="Enter your phone number"
                 />
               </div>
@@ -392,7 +392,7 @@ export default function UserRegistration() {
                   onChange={(e) => setProfilePicture(e.target.files?.[0] || null)}
                   accept="image/*"
                   required
-                  className="w-full pl-11 pr-4 py-4 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-white/80 backdrop-blur-sm transition-all duration-300 text-gray-800 font-medium group-hover:border-gray-300 focus:bg-white hover:shadow-lg focus:shadow-xl file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:transition-colors file:duration-200"
+                  className="w-full pl-11 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200 focus:border-blue-500 bg-white transition-all duration-200 text-gray-800 font-medium file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:transition-colors file:duration-200"
                 />
               </div>
             </div>

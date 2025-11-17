@@ -35,7 +35,7 @@ export default function FetchDepartments() {
 
     const fetchDepartments = async () => {
       try {
-        const res = await fetch("http://127.0.0.1:8000/fetch_all_departments", {
+        const res = await fetch("http://127.0.0.1:8001/fetch_all_departments", {
           method: "GET",
           headers: {
             "Authorization": `Bearer ${token}`,
@@ -71,7 +71,7 @@ export default function FetchDepartments() {
           </div>
 
           <div className="relative max-w-6xl mx-auto">
-            <div className="bg-white/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/30 p-6">
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
               {loading ? (
                 <div className="py-16 text-center">
                   <div className="animate-spin w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
@@ -81,14 +81,14 @@ export default function FetchDepartments() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {departments.map((dept) => (
                     <Link href={`/fetch_departments/${dept.id}`} key={dept.id}>
-                      <div className="group block overflow-hidden rounded-2xl bg-white shadow-md hover:shadow-xl transition-shadow duration-300 border border-gray-100">
+                      <div className="group block overflow-hidden rounded-lg bg-white shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-100">
                         <div className="relative w-full h-44 bg-gray-100">
                           <img
                             src={dept.profile_picture || '/default.png'}
                             alt={dept.department_name}
                             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-60"></div>
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/15 to-transparent opacity-30"></div>
                         </div>
                         <div className="p-4">
                           <h2 className="text-lg font-semibold text-gray-900">{dept.department_name}</h2>

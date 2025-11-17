@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import ProfessorNavbar from "../components/professornavbar";
 import { useRouter } from "next/navigation";
 import Adminstrativenavbar from "../components/adminstrativenavbar";
-
+import Studentnavbar from "../components/studentnavbar";
+import Directive_navbar from "../components/directive_navbar";
 
 const customStyles = `
   @keyframes blob {
@@ -64,7 +65,7 @@ export default function UserProfile() {
           return;
         }
 
-        const res = await fetch("http://localhost:8000/user_profile", {
+        const res = await fetch("http://localhost:8001/user_profile", {
           method: "GET",
           headers: {
             Authorization: `Bearer ${token}`,
@@ -121,7 +122,7 @@ export default function UserProfile() {
         body.append("profile_picture", profilePictureFile);
       }
 
-      const res = await fetch("http://localhost:8000/edit_profile", {
+      const res = await fetch("http://localhost:8001/edit_profile", {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -224,6 +225,8 @@ export default function UserProfile() {
 
       {role === "professor" && <ProfessorNavbar />}
       {role==="administrative" && <Adminstrativenavbar/>}
+      {role==="student" && <Studentnavbar/>}  
+      {role==="director" && <Directive_navbar/>}  
 
       <div className="relative z-10 container mx-auto px-4 py-12">
         <div className="max-w-6xl mx-auto">

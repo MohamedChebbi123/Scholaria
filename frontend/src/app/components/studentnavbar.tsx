@@ -1,0 +1,177 @@
+"use client";
+import Link from "next/link";
+import { useState, useEffect } from "react";
+
+export default function studentnavbar() {
+  const [user, setUser] = useState<any>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchUserProfile = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        if (!token) return;
+
+        const res = await fetch("http://localhost:8000/user_profile", {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          setUser(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch user profile:", err);
+      }
+    };
+
+    fetchUserProfile();
+  }, []);
+
+  const handleLogout = () => {
+    localStorage.clear();
+    window.location.href = "/UserLogin";
+  };
+
+  return (
+  <nav className="bg-slate-900/95 backdrop-blur-sm border-b border-white/10 shadow sticky top-0 z-50">
+      <div className="container mx-auto px-6 py-4">
+        <div className="flex items-center justify-between">
+          {/* Enhanced Logo */}
+          
+            <div className="relative">
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 rounded-xl blur opacity-10 group-hover:opacity-20 transition duration-300"></div>
+            </div>
+            <div className="hidden sm:block">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent group-hover:from-blue-200 group-hover:to-purple-200 transition-all duration-200">
+                EduPortal Pro
+              </h1>
+              <p className="text-sm text-blue-200/80 font-medium">student section</p>
+            </div>
+         
+
+          {/* Desktop Navigation Links */}
+          <div className="hidden lg:flex items-center space-x-3">
+            
+            
+            
+            
+            <Link href="/Student_class" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
+              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
+                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+                <span className="font-medium">student class</span>
+              </div>
+            </Link>
+
+           
+          </div>
+
+          {/* Right Side - User Avatar & Mobile Menu */}
+          <div className="flex items-center space-x-4">
+            {/* User Profile Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                className="group flex items-center space-x-3 text-white hover:bg-white/6 px-3 py-2 rounded-md transition-all duration-200 border border-white/10"
+              >
+                <div className="relative">
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-400 to-purple-400 rounded-full blur opacity-30 group-hover:opacity-50 transition duration-300"></div>
+                  <img
+                    src={user?.profile_picture || "/default-avatar.png"}
+                    alt="Profile"
+                    className="relative w-10 h-10 rounded-full border border-white/20 transition-colors object-cover shadow-sm"
+                  />
+                  <div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-green-400 border-2 border-slate-900 rounded-full shadow-sm"></div>
+                </div>
+                <div className="hidden md:block text-left">
+                  <p className="font-semibold text-sm text-white">{user?.first_name || "Professor"}</p>
+                  <p className="text-xs text-blue-200/70">Online</p>
+                </div>
+                <svg 
+                  className={`w-4 h-4 transition-transform duration-200 ${isDropdownOpen ? 'rotate-180' : ''}`} 
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Enhanced Dropdown Menu */}
+              {isDropdownOpen && (
+                <div className="absolute right-0 mt-3 w-72 bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/20 py-2 z-50 transform transition-all duration-200 scale-100 opacity-100">
+                  {/* User Info Header */}
+                  <div className="px-6 py-4 border-b border-gray-200/50 bg-gradient-to-r from-blue-50/50 to-purple-50/50">
+                    <div className="flex items-center space-x-3">
+                      <img
+                        src={user?.profile_picture || "/default-avatar.png"}
+                        alt="Profile"
+                        className="w-12 h-12 rounded-full border-2 border-blue-200/50 object-cover shadow-sm"
+                      />
+                      <div>
+                        <p className="font-bold text-gray-800 text-lg">{user?.first_name} {user?.last_name}</p>
+                        <p className="text-sm text-gray-600">{user?.email}</p>
+                        
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Menu Items */}
+                  <div className="py-2">
+                    <Link
+                      href="/UserProfile"
+                      onClick={() => setIsDropdownOpen(false)}
+                      className="flex items-center space-x-3 px-6 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-200 group"
+                    >
+                      <div className="w-9 h-9 bg-gradient-to-r from-blue-500 to-purple-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
+                        <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <span className="font-semibold text-gray-800">View Profile</span>
+                        <p className="text-xs text-gray-500">Manage your account</p>
+                      </div>
+                    </Link>
+                    
+                   
+                    
+                    <div className="border-t border-gray-200/50 mt-2 pt-2">
+                      <button
+                        onClick={() => {
+                          setIsDropdownOpen(false);
+                          handleLogout();
+                        }}
+                        className="flex items-center space-x-3 px-6 py-3 text-red-600 hover:bg-red-50 transition-all duration-200 group w-full text-left"
+                      >
+                        <div className="w-9 h-9 bg-gradient-to-r from-red-500 to-pink-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform shadow-sm">
+                          <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                          </svg>
+                        </div>
+                        <div>
+                          <span className="font-semibold text-red-700">Sign Out</span>
+                          <p className="text-xs text-red-500">End your session</p>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            
+          </div>
+        </div>
+
+        
+      </div>
+    </nav>
+  );
+}

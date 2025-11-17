@@ -1,0 +1,24 @@
+{
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "python-envs.pythonProjects": [],
+    "workbench.colorCustomizations": {
+        "activityBar.activeBackground": "#dec61c",
+        "activityBar.background": "#dec61c",
+        "activityBar.foreground": "#15202b",
+        "activityBar.inactiveForeground": "#15202b99",
+        "activityBarBadge.background": "#128e7e",
+        "activityBarBadge.foreground": "#e7e7e7",
+        "commandCenter.border": "#15202b99",
+        "sash.hoverBorder": "#dec61c",
+        "statusBar.background": "#b19e16",
+        "statusBar.foreground": "#15202b",
+        "statusBarItem.hoverBackground": "#847510",
+        "statusBarItem.remoteBackground": "#b19e16",
+        "statusBarItem.remoteForeground": "#15202b",
+        "titleBar.activeBackground": "#b19e16",
+        "titleBar.activeForeground": "#15202b",
+        "titleBar.inactiveBackground": "#b19e1699",
+        "titleBar.inactiveForeground": "#15202b99"
+    },
+    "peacock.color": "#b19e16"
+}
