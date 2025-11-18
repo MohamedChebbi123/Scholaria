@@ -1,5 +1,5 @@
 from requests import Session
-from Controllers.DepartmentController import add_departement, add_professor_subject_to_class,fetch_department, fetch_professors,fetch_single_department,add_director_to_department, fetch_subjects_per_department,fetch_department_director
+from Controllers.DepartmentController import add_departement, add_professor_subject_to_class,fetch_department, fetch_professors,fetch_single_department,add_director_to_department, fetch_subjects_per_department,fetch_department_director,fetch_students_professors,fetch_students_professors
 from fastapi import APIRouter, Body, Depends, File, Form, Header, Query, UploadFile
 from Database.connection import connect_databse
 from Schemas.director import directorcredentials
@@ -56,3 +56,7 @@ def fetch_subjects_per_department_as_admin(department_id:int,authorization: str 
 @router.get("/fetch_department_for_director")
 def fetch_director_department(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
     return fetch_department_director(authorization,db)
+
+@router.get("/fetch_students_for_professor")
+def fetch_students_for_professor(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    return fetch_students_professors(authorization, db)

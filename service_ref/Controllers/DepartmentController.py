@@ -294,3 +294,69 @@ def fetch_department_director(authorization: str | None = Header(None),db:Sessio
         }
         for dept in found_departments
     ]
+    
+    
+def fetch_professors_students(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    admin_id = payload["sub"]
+    found_admin = db.query(Users).filter(Users.user_id == admin_id,Users.role == "student").first()
+
+    if not found_admin:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    professors = db.query(Users).filter(Users.role == "professor").all()
+
+    return [
+        {
+            "user_id": pr.user_id,
+            "first_name": pr.first_name,
+            "last_name": pr.last_name,
+            "email": pr.email
+        }
+        for pr in professors
+    ]
+    
+    
+    
+def fetch_students_professors(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+    
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    admin_id = payload["sub"]
+    found_user = db.query(Users).filter(Users.user_id == admin_id,Users.role == "professor").first()
+
+    if not found_user:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    students = db.query(Users).filter(Users.role == "student").all()
+
+    return [
+        {
+            "user_id": std.user_id,
+            "first_name": std.first_name,
+            "last_name": std.last_name,
+            "email": std.email,
+            "profile_picture":std.profile_picture
+        }
+        for std in students
+    ]

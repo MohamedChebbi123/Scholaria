@@ -2,6 +2,8 @@ from fastapi import APIRouter, Depends, Form, Header, UploadFile
 from Database.connection import connect_databse
 from sqlalchemy.orm import Session
 from Controllers.UserController import add_users, edit_profile,fetch_users,user_profile
+from Controllers.DepartmentController import fetch_professors_students
+
 
 
 router=APIRouter()
@@ -40,3 +42,8 @@ def edit_profile_as_a_user(first_name: str=Form(...),
     bio,
     db,
     authorization)
+    
+    
+@router.get("/fetch_professor_for_students")
+def fetch_professors_for_students(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+   return fetch_professors_students(authorization,db)
