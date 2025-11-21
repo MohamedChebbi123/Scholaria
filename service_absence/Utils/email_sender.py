@@ -3,8 +3,8 @@ from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
 
 conf = ConnectionConfig(
     MAIL_USERNAME="hunterxh972@gmail.com",
-    MAIL_PASSWORD="vzow scfm xktv ihlb",  # use env var instead
-    MAIL_FROM="abdallahaltozeri@gmail.com",
+    MAIL_PASSWORD="vzow scfm xktv ihlb", 
+    MAIL_FROM="hunterxh972@gmail.com",
     MAIL_PORT=587,
     MAIL_SERVER="smtp.gmail.com",
     MAIL_FROM_NAME="the boogie man",
@@ -35,3 +35,40 @@ async def simple_send(email: str, verification_code: str) -> bool:
     except Exception as e:
         print(f"Email sending failed: {str(e)}")
         raise e
+
+async def send_absence_notification(
+    email: str, 
+    student_name: str, 
+    class_name: str, 
+    subject: str,
+    date: str
+) -> bool:
+    try:
+        html = f"""
+        <p>Dear {student_name},</p>
+        <p>This is to inform you that you have been marked <b>absent</b> for the following session:</p>
+        <ul>
+            <li><b>Class:</b> {class_name}</li>
+            <li><b>Subject:</b> {subject}</li>
+            <li><b>Date:</b> {date}</li>
+        </ul>
+        <p>If you believe this is an error, please contact your professor or the administration.</p>
+        <br>
+        <p>Best regards,</p>
+        <p>Academic Administration</p>
+        """
+
+        message = MessageSchema(
+            subject="Absence Notification",
+            recipients=[email],   
+            body=html,
+            subtype=MessageType.html
+        )
+
+        fm = FastMail(conf)
+        await fm.send_message(message)
+        return True
+        
+    except Exception as e:
+        print(f"Absence email sending failed: {str(e)}")
+        return False

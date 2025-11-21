@@ -3,11 +3,14 @@ from Models.Session import Session
 from Models.Absence import Absence
 from Models.Classes import Classes
 from Models.Users import Users
+from Models.Subjects import Subjects
 from Utils.jwt_handler import verify_token
+from Utils.email_sender import send_absence_notification
 from Schemas.absenceshcema import absenceschema
 from Database.connection import connect_databse
+from datetime import datetime
 
-def assign_absence(
+async def assign_absence(
     data: absenceschema,
     authorization: str | None = Header(None),
     db: Session = Depends(connect_databse)
@@ -32,6 +35,15 @@ def assign_absence(
     if not found_professor:
         raise HTTPException(status_code=401, detail="Not authorized")
 
+    # Retrieve student information
+    student = db.query(Users).filter(Users.user_id == data.user_id).first()
+    if not student:
+        raise HTTPException(status_code=404, detail="Student not found")
+
+    # Retrieve class and session information for email
+    class_info = db.query(Classes).filter(Classes.id == data.class_id).first()
+    session_info = db.query(Session).filter(Session.session_id == data.session_id).first()
+
     new_absence = Absence(
         user_id=data.user_id,            
         class_id=data.class_id,
@@ -44,11 +56,32 @@ def assign_absence(
     db.commit()
     db.refresh(new_absence)
 
+    # Send email notification if student is marked absent
+    email_sent = False
+    if data.is_absent and student.email:
+        try:
+            student_name = f"{student.first_name} {student.last_name}"
+            class_name = class_info.name if class_info else "Unknown Class"
+            subject_name = session_info.subject.subject_name if session_info and session_info.subject else "Unknown Subject"
+            absence_date = new_absence.date.strftime("%B %d, %Y") if new_absence.date else datetime.now().strftime("%B %d, %Y")
+            
+            email_sent = await send_absence_notification(
+                email=student.email,
+                student_name=student_name,
+                class_name=class_name,
+                subject=subject_name,
+                date=absence_date
+            )
+        except Exception as e:
+            print(f"Failed to send absence notification: {str(e)}")
+
     return {
         "msg": "Absence recorded",
         "absence_id": new_absence.id,
         "user_id": new_absence.user_id,
-        "is_absent": new_absence.is_absent
+        "student_email": student.email,
+        "is_absent": new_absence.is_absent,
+        "email_sent": email_sent
     }
     
     

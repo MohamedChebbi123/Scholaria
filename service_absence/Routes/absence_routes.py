@@ -9,8 +9,8 @@ router=APIRouter()
 
 
 @router.post("/assign_absence")
-def assign_absence_professor(data:absenceschema,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
-    assign_absence(data,authorization,db)
+async def assign_absence_professor(data:absenceschema,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return await assign_absence(data,authorization,db)
 
 @router.get("/absences/class/{class_id}/session/{session_id}")
 def get_absences_for_session(

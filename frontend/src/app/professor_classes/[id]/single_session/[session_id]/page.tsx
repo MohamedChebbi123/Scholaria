@@ -8,24 +8,15 @@ import Link from "next/link"
 interface SessionData {
   session_id: number
   class_id: number
+  class_name: string | null
   room_id: number
+  room_name: string | null
   professor_id: number
   subject_id: number
+  subject_name: string | null
   start_time: string
   end_time: string
   day: string
-}
-
-interface RoomInfo {
-  room_id: number
-  room_name: string
-  type: string
-}
-
-interface SubjectInfo {
-  subject_id: number
-  subject_name: string
-  multiplier: number
 }
 
 
@@ -44,8 +35,6 @@ export default function SingleSessionPage() {
   const classId = params.id as string
 
   const [session, setSession] = useState<SessionData | null>(null)
-  const [roomInfo, setRoomInfo] = useState<RoomInfo | null>(null)
-  const [subjectInfo, setSubjectInfo] = useState<SubjectInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
@@ -290,7 +279,9 @@ export default function SingleSessionPage() {
                     </svg>
                     <h2 className="text-xl font-bold text-purple-800">Class</h2>
                   </div>
-                  <p className="text-lg font-semibold text-gray-800">Class #{session.class_id}</p>
+                  <p className="text-lg font-semibold text-gray-800">
+                    {session.class_name || `Class #${session.class_id}`}
+                  </p>
                 </div>
 
                 {/* Room Info */}
@@ -303,11 +294,8 @@ export default function SingleSessionPage() {
                     <h2 className="text-xl font-bold text-green-800">Room</h2>
                   </div>
                   <p className="text-lg font-semibold text-gray-800">
-                    {roomInfo?.room_name || `Room #${session.room_id}`}
+                    {session.room_name || `Room #${session.room_id}`}
                   </p>
-                  {roomInfo?.type && (
-                    <p className="text-sm text-gray-600 mt-1">Type: {roomInfo.type}</p>
-                  )}
                 </div>
 
                 {/* Subject Info */}
@@ -319,11 +307,8 @@ export default function SingleSessionPage() {
                     <h2 className="text-xl font-bold text-orange-800">Subject</h2>
                   </div>
                   <p className="text-lg font-semibold text-gray-800">
-                    {subjectInfo?.subject_name || `Subject #${session.subject_id}`}
+                    {session.subject_name || `Subject #${session.subject_id}`}
                   </p>
-                  {subjectInfo?.multiplier && (
-                    <p className="text-sm text-gray-600 mt-1">Multiplier: {subjectInfo.multiplier}</p>
-                  )}
                 </div>
               </div>
             </div>

@@ -525,7 +525,16 @@ def fetch_single_session(id:int,authorization: str | None = Header(None),db: Ses
         raise HTTPException(status_code=403, detail="Not authorized")
     
    
-    session = db.query(Session).filter(Session.session_id == id).first()
+    session = (
+        db.query(Session)
+        .options(
+            joinedload(Session.class_),
+            joinedload(Session.subject),
+            joinedload(Session.room)
+        )
+        .filter(Session.session_id == id)
+        .first()
+    )
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -533,9 +542,12 @@ def fetch_single_session(id:int,authorization: str | None = Header(None),db: Ses
     return {
         "session_id": session.session_id,
         "class_id": session.class_id,
+        "class_name": session.class_.name if session.class_ else None,
         "room_id": session.room_id,
+        "room_name": session.room.room_name if session.room else None,
         "professor_id": session.professor_id,
         "subject_id": session.subject_id,
+        "subject_name": session.subject.subject_name if session.subject else None,
         "start_time": session.start_time,
         "end_time": session.end_time,
         "day": session.day
@@ -565,7 +577,15 @@ def fetch_single_session_for_admin(id:int,authorization: str | None = Header(Non
         raise HTTPException(status_code=403, detail="Not authorized")
     
    
-    session = db.query(Session).filter(Session.session_id == id).first()
+    session = (
+        db.query(Session)
+        .options(
+            joinedload(Session.professor),
+            joinedload(Session.room)
+        )
+        .filter(Session.session_id == id)
+        .first()
+    )
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -574,7 +594,9 @@ def fetch_single_session_for_admin(id:int,authorization: str | None = Header(Non
         "session_id": session.session_id,
         "class_id": session.class_id,
         "room_id": session.room_id,
+        "room_name": session.room.room_name if session.room else None,
         "professor_id": session.professor_id,
+        "professor_name": f"{session.professor.first_name} {session.professor.last_name}" if session.professor else None,
         "subject_id": session.subject_id,
         "start_time": session.start_time,
         "end_time": session.end_time,
@@ -604,7 +626,16 @@ def fetch_single_session_for_director(id:int,authorization: str | None = Header(
         raise HTTPException(status_code=403, detail="Not authorized")
     
    
-    session = db.query(Session).filter(Session.session_id == id).first()
+    session = (
+        db.query(Session)
+        .options(
+            joinedload(Session.professor),
+            joinedload(Session.subject),
+            joinedload(Session.room)
+        )
+        .filter(Session.session_id == id)
+        .first()
+    )
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -613,8 +644,11 @@ def fetch_single_session_for_director(id:int,authorization: str | None = Header(
         "session_id": session.session_id,
         "class_id": session.class_id,
         "room_id": session.room_id,
+        "room_name": session.room.room_name if session.room else None,
         "professor_id": session.professor_id,
+        "professor_name": f"{session.professor.first_name} {session.professor.last_name}" if session.professor else None,
         "subject_id": session.subject_id,
+        "subject_name": session.subject.subject_name if session.subject else None,
         "start_time": session.start_time,
         "end_time": session.end_time,
         "day": session.day
@@ -643,7 +677,16 @@ def fetch_single_session_for_student(id:int,authorization: str | None = Header(N
         raise HTTPException(status_code=403, detail="Not authorized")
     
    
-    session = db.query(Session).filter(Session.session_id == id).first()
+    session = (
+        db.query(Session)
+        .options(
+            joinedload(Session.professor),
+            joinedload(Session.subject),
+            joinedload(Session.room)
+        )
+        .filter(Session.session_id == id)
+        .first()
+    )
     
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
@@ -652,8 +695,11 @@ def fetch_single_session_for_student(id:int,authorization: str | None = Header(N
         "session_id": session.session_id,
         "class_id": session.class_id,
         "room_id": session.room_id,
+        "room_name": session.room.room_name if session.room else None,
         "professor_id": session.professor_id,
+        "professor_name": f"{session.professor.first_name} {session.professor.last_name}" if session.professor else None,
         "subject_id": session.subject_id,
+        "subject_name": session.subject.subject_name if session.subject else None,
         "start_time": session.start_time,
         "end_time": session.end_time,
         "day": session.day

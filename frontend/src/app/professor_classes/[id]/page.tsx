@@ -96,6 +96,7 @@ export default function ClassPage() {
 
       const data: Session[] = await res.json()
       setSessions(data)
+      console.log(data)
     } catch (err) {
       console.error(err)
       alert("Error fetching class sessions")

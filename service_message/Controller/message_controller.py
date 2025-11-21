@@ -24,7 +24,7 @@ def send_message(data:messages, authorization: str | None = Header(None),db: Ses
 
     found_student = db.query(Users).filter(
         Users.user_id == student_id,
-        Users.role.in_(["student", "professor"])
+        Users.role.in_(["student", "professor","director","administrative"])
     ).first()
 
     if not found_student:
@@ -76,6 +76,67 @@ def fetch_messages(authorization: str | None = Header(None), db: Session = Depen
         })
 
     return {"messages": result, "count": len(result)}
+
+
+def delete_message(message_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    user_id = int(payload["sub"])  # Convert to int for comparison
+
+    # Find the message
+    message = db.query(Message).filter(Message.id == message_id).first()
+    
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+
+    # Check if the user is the sender of the message
+    if message.sender_id != user_id:
+        raise HTTPException(status_code=403, detail="You can only delete your own messages")
+
+    # Delete the message
+    db.delete(message)
+    db.commit()
+
+    return {"message": "Message deleted successfully"}
+
+
+def edit_message(message_id: int, new_content: str, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    user_id = int(payload["sub"])  # Convert to int for comparison
+
+    # Find the message
+    message = db.query(Message).filter(Message.id == message_id).first()
+    
+    if not message:
+        raise HTTPException(status_code=404, detail="Message not found")
+
+    # Check if the user is the sender of the message
+    if message.sender_id != user_id:
+        raise HTTPException(status_code=403, detail="You can only edit your own messages")
+
+    # Update the message content
+    message.content = new_content
+    db.commit()
+    db.refresh(message)
+
+    return {"message": "Message updated successfully", "updated_content": message.content}
     
     
     

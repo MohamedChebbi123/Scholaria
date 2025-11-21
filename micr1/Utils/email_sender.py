@@ -3,7 +3,7 @@ from fastapi_mail import ConnectionConfig, FastMail, MessageSchema, MessageType
 
 conf = ConnectionConfig(
     MAIL_USERNAME="hunterxh972@gmail.com",
-    MAIL_PASSWORD="vzow scfm xktv ihlb",  # use env var instead
+    MAIL_PASSWORD="vzow scfm xktv ihlb",
     MAIL_FROM="abdallahaltozeri@gmail.com",
     MAIL_PORT=587,
     MAIL_SERVER="smtp.gmail.com",

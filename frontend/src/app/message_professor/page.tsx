@@ -7,6 +7,7 @@ interface Professor {
   first_name: string
   last_name: string
   email: string
+  role: string
 }
 
 interface Message {
@@ -33,13 +34,14 @@ export default function MessageProfessor() {
   const [error, setError] = useState<string | null>(null)
   const [currentUserId, setCurrentUserId] = useState<number | null>(null)
   const [messagesLoading, setMessagesLoading] = useState(false)
+  const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
+  const [editedContent, setEditedContent] = useState('')
 
   useEffect(() => {
     const fetchProfessors = async () => {
       try {
         const token = localStorage.getItem('token')
         
-        // Get current user ID from token
         if (token) {
           const tokenPayload = JSON.parse(atob(token.split('.')[1]))
           setCurrentUserId(tokenPayload.sub)
@@ -185,6 +187,72 @@ export default function MessageProfessor() {
     }
   }
 
+  const handleDeleteMessage = async (messageId: number) => {
+    if (!confirm('Are you sure you want to delete this message?')) return
+
+    try {
+      const token = localStorage.getItem('token')
+      
+      const response = await fetch(`http://127.0.0.1:8005/delete_message/${messageId}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to delete message')
+      }
+
+      // Fetch messages immediately after deleting to update the conversation
+      await fetchMessagesForConversation()
+    } catch (err) {
+      console.error('Error deleting message:', err)
+      alert('Failed to delete message')
+    }
+  }
+
+  const handleEditMessage = (messageId: number, currentText: string) => {
+    setEditingMessageId(messageId)
+    setEditedContent(currentText)
+  }
+
+  const handleCancelEdit = () => {
+    setEditingMessageId(null)
+    setEditedContent('')
+  }
+
+  const handleSaveEdit = async (messageId: number) => {
+    if (!editedContent.trim()) return
+
+    try {
+      const token = localStorage.getItem('token')
+      
+      const response = await fetch(`http://127.0.0.1:8005/edit_message/${messageId}`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          content: editedContent
+        })
+      })
+
+      if (!response.ok) {
+        throw new Error('Failed to edit message')
+      }
+
+      setEditingMessageId(null)
+      setEditedContent('')
+      // Fetch messages immediately after editing to update the conversation
+      await fetchMessagesForConversation()
+    } catch (err) {
+      console.error('Error editing message:', err)
+      alert('Failed to edit message')
+    }
+  }
+
   if (loading) {
     return <div className="p-4">Loading professors...</div>
   }
@@ -196,11 +264,15 @@ export default function MessageProfessor() {
   return (
     <>
     <Studentnavbar/>
-    <div className="flex h-screen bg-gray-100">
+    <div className="flex h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Professors List - Left Sidebar */}
-      <div className="w-80 bg-white border-r border-gray-300 flex flex-col">
-        <div className="p-4 border-b border-gray-300">
-          <h1 className="text-xl font-bold">Messages</h1>
+      <div className="w-80 bg-white shadow-xl flex flex-col">
+        <div className="p-6 bg-gradient-to-r from-blue-500 to-blue-600">
+          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+            </svg>
+            Messages</h1>
         </div>
         <div className="flex-1 overflow-y-auto">
           {professors.map((professor) => (
@@ -217,6 +289,7 @@ export default function MessageProfessor() {
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-gray-900">{professor.first_name && professor.last_name ? `${professor.first_name} ${professor.last_name}` : 'Unknown'}</h3>
+                  <p className="text-xs text-gray-600 capitalize">{professor.role || ''}</p>
                   <p className="text-sm text-gray-500 truncate">{professor.email || ''}</p>
                 </div>
               </div>
@@ -236,6 +309,7 @@ export default function MessageProfessor() {
               </div>
               <div>
                 <h2 className="font-semibold text-gray-900">{selectedProfessor.first_name && selectedProfessor.last_name ? `${selectedProfessor.first_name} ${selectedProfessor.last_name}` : 'Unknown'}</h2>
+                <p className="text-xs text-gray-600 capitalize">{selectedProfessor.role || ''}</p>
                 <p className="text-sm text-gray-500">{selectedProfessor.email || ''}</p>
               </div>
             </div>
@@ -258,24 +332,78 @@ export default function MessageProfessor() {
                       message.sender === 'student' ? 'justify-end' : 'justify-start'
                     }`}
                   >
-                    <div
-                      className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-2 rounded-lg ${
-                        message.sender === 'student'
-                          ? 'bg-blue-500 text-white'
-                          : 'bg-white text-gray-900'
-                      }`}
-                    >
-                      <p>{message.text}</p>
-                      <p
-                        className={`text-xs mt-1 ${
-                          message.sender === 'student' ? 'text-blue-100' : 'text-gray-500'
+                    <div className={`flex items-start gap-2 ${
+                      message.sender === 'student' ? 'flex-row-reverse' : 'flex-row'
+                    }`}>
+                      <div
+                        className={`max-w-xs md:max-w-md lg:max-w-lg px-4 py-2 rounded-lg ${
+                          message.sender === 'student'
+                            ? 'bg-blue-500 text-white'
+                            : 'bg-white text-gray-900'
                         }`}
                       >
-                        {new Date(message.timestamp).toLocaleTimeString([], {
-                          hour: '2-digit',
-                          minute: '2-digit'
-                        })}
-                      </p>
+                        {editingMessageId === message.id ? (
+                          <div className="space-y-2">
+                            <input
+                              type="text"
+                              value={editedContent}
+                              onChange={(e) => setEditedContent(e.target.value)}
+                              className="w-full px-2 py-1 text-gray-900 border border-gray-300 rounded focus:outline-none focus:border-blue-500"
+                              autoFocus
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                onClick={() => handleSaveEdit(message.id)}
+                                className="px-3 py-1 bg-green-500 text-white text-sm rounded hover:bg-green-600"
+                              >
+                                Save
+                              </button>
+                              <button
+                                onClick={handleCancelEdit}
+                                className="px-3 py-1 bg-gray-500 text-white text-sm rounded hover:bg-gray-600"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <p>{message.text}</p>
+                            <p
+                              className={`text-xs mt-1 ${
+                                message.sender === 'student' ? 'text-blue-100' : 'text-gray-500'
+                              }`}
+                            >
+                              {new Date(message.timestamp).toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit'
+                              })}
+                            </p>
+                          </>
+                        )}
+                      </div>
+                      {message.sender === 'student' && editingMessageId !== message.id && (
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => handleEditMessage(message.id, message.text)}
+                            className="text-blue-500 hover:text-blue-700 p-1 rounded hover:bg-blue-50 transition-colors"
+                            title="Edit message"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={() => handleDeleteMessage(message.id)}
+                            className="text-red-500 hover:text-red-700 p-1 rounded hover:bg-red-50 transition-colors"
+                            title="Delete message"
+                          >
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                              <path fillRule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clipRule="evenodd" />
+                            </svg>
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))

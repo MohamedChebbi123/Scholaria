@@ -10,7 +10,9 @@ interface SessionDetail {
   session_id: number
   class_id: number
   room_id: number
+  room_name?: string
   professor_id: number
+  professor_name?: string
   subject_id: number
   start_time: string
   end_time: string
@@ -124,11 +126,9 @@ export default function SingleSessionPage() {
           setAbsenceData(absenceData)
         }
 
-        const [profRes, roomRes, classRes] = await Promise.all([
+        // Fetch class and subject info (professor and room now come from session data)
+        const [profRes, classRes] = await Promise.all([
           fetch(`http://127.0.0.1:8003/fetch_professor/${sessionData.professor_id}`, {
-            headers: { Authorization: `Bearer ${token}` }
-          }),
-          fetch(`http://127.0.0.1:8003/fetch_room/${sessionData.room_id}`, {
             headers: { Authorization: `Bearer ${token}` }
           }),
           fetch(`http://127.0.0.1:8001/fetch_class/${sessionData.class_id}`, {
@@ -136,15 +136,22 @@ export default function SingleSessionPage() {
           })
         ])
 
-        const [profData, roomData, classData] = await Promise.all([
+        const [profData, classData] = await Promise.all([
           profRes.json(),
-          roomRes.json(),
           classRes.json()
         ])
 
         setProfessor(profData)
-        setRoom(roomData)
         setClassInfo(classData)
+
+        // Set room from session data
+        if (sessionData.room_name) {
+          setRoom({
+            room_id: sessionData.room_id,
+            room_name: sessionData.room_name,
+            type: "" // Type not available from session endpoint
+          })
+        }
 
         // Fetch subject from professor's subjects
         if (profData.subjects) {
@@ -269,14 +276,16 @@ export default function SingleSessionPage() {
                         </svg>
                         <h3 className="text-lg font-semibold text-gray-800">Professor</h3>
                       </div>
-                      {professor ? (
+                      {session.professor_name || professor ? (
                         <div className="space-y-2">
                           <p className="text-gray-700 font-medium text-lg">
-                            {professor.first_name} {professor.last_name}
+                            {session.professor_name || (professor ? `${professor.first_name} ${professor.last_name}` : '')}
                           </p>
-                          <p className="text-gray-600 text-sm">
-                            📧 {professor.email}
-                          </p>
+                          {professor && professor.email && (
+                            <p className="text-gray-600 text-sm">
+                              📧 {professor.email}
+                            </p>
+                          )}
                         </div>
                       ) : (
                         <p className="text-gray-500">Loading professor info...</p>

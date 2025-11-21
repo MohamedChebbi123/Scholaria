@@ -69,6 +69,18 @@ export default function Adminstrativenavbar() {
               </div>
             </Link>
 
+
+             <Link href="/events_moderation" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
+              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" className="size-6">
+                  <path strokeLinecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span className="font-medium">events</span>
+              </div>
+            </Link>
+
+
              <Link href="/add_users" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
               <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
               <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
@@ -85,6 +97,16 @@ export default function Adminstrativenavbar() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10.5L12 4l9 6.5M4 10.5h16v7.5a1 1 0 01-1 1H5a1 1 0 01-1-1v-7.5M9 12v5M12 12v5M15 12v5" />
                 </svg>
                 <span className="font-medium">departments</span>
+              </div>
+            </Link>
+
+            <Link href="/message_admin" className="group relative px-4 py-2 rounded-xl transition-all duration-200">
+              <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-white/5 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+              <div className="relative flex items-center space-x-2 text-white/90 group-hover:text-white">
+                <svg className="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10.5L12 4l9 6.5M4 10.5h16v7.5a1 1 0 01-1 1H5a1 1 0 01-1-1v-7.5M9 12v5M12 12v5M15 12v5" />
+                </svg>
+                <span className="font-medium">message</span>
               </div>
             </Link>
             </div>

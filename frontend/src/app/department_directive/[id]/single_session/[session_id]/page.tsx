@@ -8,8 +8,11 @@ interface SessionDetails {
   session_id: number
   class_id: number
   room_id: number
+  room_name?: string
   professor_id: number
+  professor_name?: string
   subject_id: number
+  subject_name?: string
   start_time: string
   end_time: string
   day: string
@@ -71,6 +74,7 @@ export default function SingleSessionPage() {
 
       const data: SessionDetails = await res.json()
       setSession(data)
+      console.log(data)
     } catch (err) {
       console.error(err)
       alert("Error fetching session details")
@@ -174,90 +178,47 @@ export default function SingleSessionPage() {
 
           {/* Session Information Card */}
           <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-8 mb-8">
-            {absenceData ? (
+            {session && (
               <div>
                 <div className="mb-6">
-                  <h2 className="text-2xl font-bold text-gray-800 mb-2">{absenceData.class_name}</h2>
-                  <p className="text-lg text-gray-600">{absenceData.subject}</p>
+                  <h2 className="text-2xl font-bold text-gray-800 mb-2">
+                    {session.subject_name || `Session #${session.session_id}`}
+                  </h2>
+                  {session.professor_name && (
+                    <p className="text-lg text-gray-600">Professor: {session.professor_name}</p>
+                  )}
+                  {absenceData && (
+                    <p className="text-md text-gray-500 mt-1">Class: {absenceData.class_name}</p>
+                  )}
                 </div>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                   {/* Day */}
                   <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 border border-purple-100">
                     <p className="text-sm text-gray-600 mb-2">Day</p>
-                    <p className="text-2xl font-bold text-purple-600">{absenceData.day}</p>
+                    <p className="text-2xl font-bold text-purple-600">{session.day}</p>
                   </div>
 
                   {/* Start Time */}
                   <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 border border-green-100">
                     <p className="text-sm text-gray-600 mb-2">Start Time</p>
-                    <p className="text-2xl font-bold text-green-600">{absenceData.start_time}</p>
+                    <p className="text-2xl font-bold text-green-600">{session.start_time}</p>
                   </div>
 
                   {/* End Time */}
                   <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-6 border border-orange-100">
                     <p className="text-sm text-gray-600 mb-2">End Time</p>
-                    <p className="text-2xl font-bold text-orange-600">{absenceData.end_time}</p>
+                    <p className="text-2xl font-bold text-orange-600">{session.end_time}</p>
                   </div>
 
-                  {/* Session ID */}
-                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-100">
-                    <p className="text-sm text-gray-600 mb-2">Session ID</p>
-                    <p className="text-2xl font-bold text-blue-600">#{absenceData.session_id}</p>
+                  {/* Room */}
+                  <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-lg p-6 border border-pink-100">
+                    <p className="text-sm text-gray-600 mb-2">Room</p>
+                    <p className="text-2xl font-bold text-pink-600">{session.room_name || `#${session.room_id}`}</p>
                   </div>
                 </div>
               </div>
-            ) : session ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {/* Session ID */}
-                <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-100">
-                  <p className="text-sm text-gray-600 mb-2">Session ID</p>
-                  <p className="text-2xl font-bold text-blue-600">#{session.session_id}</p>
-                </div>
-
-                {/* Day */}
-                <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-6 border border-purple-100">
-                  <p className="text-sm text-gray-600 mb-2">Day</p>
-                  <p className="text-2xl font-bold text-purple-600">{session.day}</p>
-                </div>
-
-                {/* Start Time */}
-                <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-lg p-6 border border-green-100">
-                  <p className="text-sm text-gray-600 mb-2">Start Time</p>
-                  <p className="text-2xl font-bold text-green-600">{session.start_time}</p>
-                </div>
-
-                {/* End Time */}
-                <div className="bg-gradient-to-br from-orange-50 to-amber-50 rounded-lg p-6 border border-orange-100">
-                  <p className="text-sm text-gray-600 mb-2">End Time</p>
-                  <p className="text-2xl font-bold text-orange-600">{session.end_time}</p>
-                </div>
-
-                {/* Class ID */}
-                <div className="bg-gradient-to-br from-cyan-50 to-sky-50 rounded-lg p-6 border border-cyan-100">
-                  <p className="text-sm text-gray-600 mb-2">Class ID</p>
-                  <p className="text-2xl font-bold text-cyan-600">#{session.class_id}</p>
-                </div>
-
-                {/* Room ID */}
-                <div className="bg-gradient-to-br from-pink-50 to-rose-50 rounded-lg p-6 border border-pink-100">
-                  <p className="text-sm text-gray-600 mb-2">Room ID</p>
-                  <p className="text-2xl font-bold text-pink-600">#{session.room_id}</p>
-                </div>
-
-                {/* Professor ID */}
-                <div className="bg-gradient-to-br from-violet-50 to-purple-50 rounded-lg p-6 border border-violet-100">
-                  <p className="text-sm text-gray-600 mb-2">Professor ID</p>
-                  <p className="text-2xl font-bold text-violet-600">#{session.professor_id}</p>
-                </div>
-
-                {/* Subject ID */}
-                <div className="bg-gradient-to-br from-indigo-50 to-blue-50 rounded-lg p-6 border border-indigo-100">
-                  <p className="text-sm text-gray-600 mb-2">Subject ID</p>
-                  <p className="text-2xl font-bold text-indigo-600">#{session.subject_id}</p>
-                </div>
-              </div>
-            ) : null}
+            )}
           </div>
 
           {/* Attendance Statistics */}

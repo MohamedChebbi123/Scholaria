@@ -7,8 +7,11 @@ interface SessionDetail {
   session_id: number
   class_id: number
   room_id: number
+  room_name: string | null
   professor_id: number
+  professor_name: string | null
   subject_id: number
+  subject_name: string | null
   start_time: string
   end_time: string
   day: string
@@ -201,46 +204,44 @@ export default function SessionDetailPage() {
                 </div>
               )}
 
-              {/* Session Details from Absence Info */}
-              {absenceInfo && (
-                <div className="space-y-4">
-                  <h3 className="text-xl font-bold text-gray-800 border-b pb-2">Session Details</h3>
-                  
-                  <div className="grid md:grid-cols-2 gap-4">
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-2xl">📚</span>
-                        <h3 className="font-semibold text-gray-800">Subject</h3>
-                      </div>
-                      <p className="text-lg text-gray-700 ml-8">{absenceInfo.subject}</p>
+              {/* Session Details */}
+              <div className="space-y-4">
+                <h3 className="text-xl font-bold text-gray-800 border-b pb-2">Session Details</h3>
+                
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">📚</span>
+                      <h3 className="font-semibold text-gray-800">Subject</h3>
                     </div>
+                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.subject || session.subject_name || "N/A"}</p>
+                  </div>
 
-                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-2xl">🏫</span>
-                        <h3 className="font-semibold text-gray-800">Class</h3>
-                      </div>
-                      <p className="text-lg text-gray-700 ml-8">{absenceInfo.class_name}</p>
+                  <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">🏫</span>
+                      <h3 className="font-semibold text-gray-800">Class</h3>
                     </div>
+                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.class_name || `Class ${session.class_id}`}</p>
+                  </div>
 
-                    <div className="bg-gradient-to-br from-green-50 to-teal-50 border border-green-100 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-2xl">👨‍🏫</span>
-                        <h3 className="font-semibold text-gray-800">Professor</h3>
-                      </div>
-                      <p className="text-lg text-gray-700 ml-8">{absenceInfo.professor_name}</p>
+                  <div className="bg-gradient-to-br from-green-50 to-teal-50 border border-green-100 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">👨‍🏫</span>
+                      <h3 className="font-semibold text-gray-800">Professor</h3>
                     </div>
+                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.professor_name || session.professor_name || "N/A"}</p>
+                  </div>
 
-                    <div className="bg-gradient-to-br from-orange-50 to-yellow-50 border border-orange-100 rounded-lg p-4">
-                      <div className="flex items-center gap-2 mb-2">
-                        <span className="text-2xl">🚪</span>
-                        <h3 className="font-semibold text-gray-800">Room</h3>
-                      </div>
-                      <p className="text-lg text-gray-700 ml-8">{absenceInfo.room_name}</p>
+                  <div className="bg-gradient-to-br from-orange-50 to-yellow-50 border border-orange-100 rounded-lg p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">🚪</span>
+                      <h3 className="font-semibold text-gray-800">Room</h3>
                     </div>
+                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.room_name || session.room_name || "N/A"}</p>
                   </div>
                 </div>
-              )}
+              </div>
 
               {/* Time Information */}
               <div className="grid md:grid-cols-2 gap-4">
@@ -263,37 +264,6 @@ export default function SessionDetailPage() {
 
               {/* IDs Information */}
               <div className="grid md:grid-cols-2 gap-4">
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">🏫</span>
-                    <h3 className="font-semibold text-gray-800">Class ID</h3>
-                  </div>
-                  <p className="text-lg text-gray-700 ml-8">{session.class_id}</p>
-                </div>
-
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">🚪</span>
-                    <h3 className="font-semibold text-gray-800">Room ID</h3>
-                  </div>
-                  <p className="text-lg text-gray-700 ml-8">{session.room_id}</p>
-                </div>
-
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">👨‍🏫</span>
-                    <h3 className="font-semibold text-gray-800">Professor ID</h3>
-                  </div>
-                  <p className="text-lg text-gray-700 ml-8">{session.professor_id}</p>
-                </div>
-
-                <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">📖</span>
-                    <h3 className="font-semibold text-gray-800">Subject ID</h3>
-                  </div>
-                  <p className="text-lg text-gray-700 ml-8">{session.subject_id}</p>
-                </div>
               </div>
             </div>
 
