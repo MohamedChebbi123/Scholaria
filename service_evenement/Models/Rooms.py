@@ -14,3 +14,4 @@ class Room(Base):
     
     department = relationship("Department", back_populates="rooms")
     sessions = relationship("Session", back_populates="room")
+    ratrapages = relationship("Ratrapage", back_populates="room")

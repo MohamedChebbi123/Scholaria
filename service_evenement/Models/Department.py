@@ -18,4 +18,5 @@ class Department(Base):
     director_id = Column(Integer, ForeignKey("users.user_id"), nullable=True)
     director = relationship("Users", back_populates="directed_department", uselist=False)
     subjects = relationship("Subjects", back_populates="department", cascade="all, delete-orphan")
+    ratrapages = relationship("Ratrapage", back_populates="department", cascade="all, delete-orphan")
 

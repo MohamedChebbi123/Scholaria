@@ -17,3 +17,4 @@ class Subjects(Base):
     department = relationship("Department", back_populates="subjects")
     # Back-populate sessions linked to this subject
     sessions = relationship("Session", back_populates="subject")
+    ratrapages = relationship("Ratrapage", back_populates="subject")

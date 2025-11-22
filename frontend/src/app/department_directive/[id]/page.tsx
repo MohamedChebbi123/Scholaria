@@ -26,6 +26,34 @@ interface Session {
   room_name: string | null
 }
 
+interface RatrapageData {
+  ratrapage_id: number
+  user_id: number
+  class_id: number
+  room_id: number
+  department_id: number
+  subject_id: number
+  date: string
+  start_time: string
+  end_time: string
+  description?: string
+  professor?: {
+    user_id: number
+    first_name: string
+    last_name: string
+    email: string
+  }
+  room?: {
+    room_id: number
+    room_name: string
+    type: string
+  }
+  subject?: {
+    subject_id: number
+    subject_name: string
+  }
+}
+
 interface ClassInfo {
   class_id: number
   name: string
@@ -39,6 +67,7 @@ export default function ClassDetailsPage() {
   const { id } = useParams()
   const [classInfo, setClassInfo] = useState<ClassInfo | null>(null)
   const [sessions, setSessions] = useState<Session[]>([])
+  const [ratrapages, setRatrapages] = useState<RatrapageData[]>([])
   const [loading, setLoading] = useState(true)
   const [role, setRole] = useState<string | null>(null)
 
@@ -54,6 +83,7 @@ export default function ClassDetailsPage() {
     if (savedRole === "director") {
       fetchClassInfo()
       fetchClassSessions()
+      fetchRatrapages()
     } else {
       setLoading(false)
     }
@@ -94,6 +124,24 @@ export default function ClassDetailsPage() {
       alert("Error fetching class sessions")
     } finally {
       setLoading(false)
+    }
+  }
+
+  const fetchRatrapages = async () => {
+    try {
+      const token = localStorage.getItem("token")
+      if (!token) return
+
+      const res = await fetch(`http://127.0.0.1:8007/fetch_ratrapages/${id}`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      })
+      if (!res.ok) throw new Error("Failed to fetch ratrapages")
+
+      const data: RatrapageData[] = await res.json()
+      setRatrapages(Array.isArray(data) ? data : [])
+    } catch (err) {
+      console.error(err)
+      console.log("Error fetching ratrapages")
     }
   }
 
@@ -370,6 +418,89 @@ export default function ClassDetailsPage() {
                 <p className="text-center text-gray-500 py-8">No sessions scheduled yet</p>
               ) : (
                 renderSchedule()
+              )}
+            </div>
+          </div>
+
+          {/* Ratrapages Section */}
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-purple-800 to-pink-800 mb-4 text-center">
+              Ratrapage Sessions
+            </h2>
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              {ratrapages.length === 0 ? (
+                <div className="text-center py-12">
+                  <svg className="w-20 h-20 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <h3 className="text-xl font-semibold text-gray-400 mb-2">No Ratrapage Sessions</h3>
+                  <p className="text-gray-500">No ratrapage sessions have been scheduled yet.</p>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {ratrapages.map((ratrapage) => {
+                    const professor = ratrapage.professor
+                    const room = ratrapage.room
+                    const subject = ratrapage.subject
+                    
+                    return (
+                      <div key={ratrapage.ratrapage_id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200 shadow-sm hover:shadow-md transition-all">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-bold text-purple-700 mb-1">
+                              {subject?.subject_name || 'Subject'}
+                            </h3>
+                            <p className="text-sm text-gray-600">
+                              📅 {new Date(ratrapage.date).toLocaleDateString('en-US', { 
+                                weekday: 'long', 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2 mb-3">
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">🕐</span>
+                            <span>
+                              {new Date(ratrapage.start_time).toLocaleTimeString('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })} - {new Date(ratrapage.end_time).toLocaleTimeString('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">👤</span>
+                            <span>
+                              {professor ? `${professor.first_name} ${professor.last_name}` : 'Professor'}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">📍</span>
+                            <span>
+                              {room?.room_name || 'Room'} {room?.type && `(${room.type})`}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {ratrapage.description && (
+                          <div className="mt-3 pt-3 border-t border-purple-200">
+                            <p className="text-xs text-gray-600 italic">
+                              {ratrapage.description}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
               )}
             </div>
           </div>

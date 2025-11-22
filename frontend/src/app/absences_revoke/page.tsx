@@ -42,12 +42,28 @@ interface FetchRequestsResponse {
 
 export default function AbsencesRevoke() {
     const [requests, setRequests] = useState<AbsenceRequest[]>([])
+    const [filteredRequests, setFilteredRequests] = useState<AbsenceRequest[]>([])
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
+    const [statusFilter, setStatusFilter] = useState<'all' | 'accepted' | 'pending'>('all')
 
     useEffect(() => {
         fetchRequests()
     }, [])
+
+    useEffect(() => {
+        filterRequests()
+    }, [requests, statusFilter])
+
+    const filterRequests = () => {
+        if (statusFilter === 'all') {
+            setFilteredRequests(requests)
+        } else if (statusFilter === 'accepted') {
+            setFilteredRequests(requests.filter(req => req.is_accepted))
+        } else if (statusFilter === 'pending') {
+            setFilteredRequests(requests.filter(req => !req.is_accepted))
+        }
+    }
 
     const fetchRequests = async () => {
         try {
@@ -112,8 +128,37 @@ export default function AbsencesRevoke() {
     }
 
     const handleRejectRequest = async (demandeId: number) => {
-        // To be implemented if needed
-        alert('Reject functionality not yet implemented')
+        try {
+            const token = localStorage.getItem('token')
+            
+            if (!token) {
+                alert('No authentication token found')
+                return
+            }
+
+            const confirmed = confirm('Are you sure you want to reject this request? This action cannot be undone.')
+            if (!confirmed) return
+
+            const response = await fetch(`http://localhost:8004/reject_absence/${demandeId}`, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json'
+                }
+            })
+
+            if (!response.ok) {
+                throw new Error('Failed to reject request')
+            }
+
+            const data = await response.json()
+            alert(data.message || 'Request rejected successfully')
+            
+            // Refresh the requests list
+            fetchRequests()
+        } catch (err) {
+            alert(err instanceof Error ? err.message : 'Failed to reject request')
+        }
     }
 
     return (
@@ -121,6 +166,40 @@ export default function AbsencesRevoke() {
             <Directive_navbar />
             <div className="container mx-auto p-6">
                 <h1 className="text-3xl font-bold mb-6">Absence Revocation Requests</h1>
+
+                {/* Filter Buttons */}
+                <div className="mb-6 flex gap-2">
+                    <button
+                        onClick={() => setStatusFilter('all')}
+                        className={`px-4 py-2 rounded transition-colors ${
+                            statusFilter === 'all'
+                                ? 'bg-blue-600 text-white'
+                                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }`}
+                    >
+                        All ({requests.length})
+                    </button>
+                    <button
+                        onClick={() => setStatusFilter('pending')}
+                        className={`px-4 py-2 rounded transition-colors ${
+                            statusFilter === 'pending'
+                                ? 'bg-yellow-600 text-white'
+                                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }`}
+                    >
+                        Pending ({requests.filter(r => !r.is_accepted).length})
+                    </button>
+                    <button
+                        onClick={() => setStatusFilter('accepted')}
+                        className={`px-4 py-2 rounded transition-colors ${
+                            statusFilter === 'accepted'
+                                ? 'bg-green-600 text-white'
+                                : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                        }`}
+                    >
+                        Accepted ({requests.filter(r => r.is_accepted).length})
+                    </button>
+                </div>
 
                 {loading && (
                     <div className="text-center py-8">
@@ -140,11 +219,16 @@ export default function AbsencesRevoke() {
                     </div>
                 )}
 
-                {!loading && !error && requests.length > 0 && (
+                {!loading && !error && filteredRequests.length === 0 && requests.length > 0 && (
+                    <div className="text-center py-8">
+                        <p className="text-gray-600">No requests found for the selected filter</p>
+                    </div>
+                )}
+
+                {!loading && !error && filteredRequests.length > 0 && (
                     <div className="space-y-4">
-                        <p className="text-gray-700 mb-4">Total Requests: {requests.length}</p>
-                        
-                        {requests.map((request) => (
+                        <p className="text-gray-700 mb-4">Showing {filteredRequests.length} of {requests.length} Requests</p>
+                        {filteredRequests.map((request) => (
                             <div 
                                 key={request.demande_id} 
                                 className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow"

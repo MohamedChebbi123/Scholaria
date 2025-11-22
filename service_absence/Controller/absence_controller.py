@@ -501,3 +501,36 @@ def accept_demand(demande_id: int,authorization: str | None = Header(None),db: S
     db.commit()
 
     return {"message": "Demande accepted and absence updated"}
+
+
+def reject_demand(demande_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    director_id = payload["sub"]
+
+    found_director = (
+        db.query(Users)
+        .filter(Users.user_id == director_id, Users.role == "director")
+        .first()
+    )
+
+    if not found_director:
+        raise HTTPException(status_code=403, detail="dont come here")
+
+    demande = db.query(Demande).filter(Demande.demande_id == demande_id).first()
+    if not demande:
+        raise HTTPException(status_code=404, detail="Demande not found")
+
+    # Delete the demande
+    db.delete(demande)
+    db.commit()
+
+    return {"message": "Demande rejected and deleted"}

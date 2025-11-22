@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Form, Header, UploadFile
 from Schemas.absenceshcema import absenceschema
 from sqlalchemy.orm import Session
 from Database.connection import connect_databse
-from Controller.absence_controller import assign_absence, fetch_absence_per_class_session, fetch_absence_per_class_session_admin, fetch_absence_per_class_session_director,fetch_absence_in_session,demand_absence,fetch_requests,accept_demand
+from Controller.absence_controller import assign_absence, fetch_absence_per_class_session, fetch_absence_per_class_session_admin, fetch_absence_per_class_session_director,fetch_absence_in_session,demand_absence,fetch_requests,accept_demand,reject_demand
 
 
 router=APIRouter()
@@ -69,3 +69,7 @@ def fetch_requests_for_director(authorization: str | None = Header(None),db: Ses
 @router.post("/accept_absence/{demande_id}")
 def accept_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
     return accept_demand(demande_id,authorization,db)
+
+@router.post("/reject_absence/{demande_id}")
+def reject_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return reject_demand(demande_id,authorization,db)

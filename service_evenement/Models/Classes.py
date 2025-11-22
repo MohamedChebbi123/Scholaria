@@ -18,3 +18,4 @@ class Classes(Base):
     users = relationship("Users", back_populates="classes")
     sessions = relationship("Session", back_populates="class_")
     absences = relationship("Absence", back_populates="class_")
+    ratrapages = relationship("Ratrapage", back_populates="class_")

@@ -29,6 +29,34 @@ interface SessionInfo {
   subject_name: string
 }
 
+interface RatrapageData {
+  ratrapage_id: number
+  user_id: number
+  class_id: number
+  room_id: number
+  department_id: number
+  subject_id: number
+  date: string
+  start_time: string
+  end_time: string
+  description?: string
+  professor?: {
+    user_id: number
+    first_name: string
+    last_name: string
+    email: string
+  }
+  room?: {
+    room_id: number
+    room_name: string
+    type: string
+  }
+  subject?: {
+    subject_id: number
+    subject_name: string
+  }
+}
+
 const daysOfWeek = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
 
 export default function StudentDashboard() {
@@ -36,6 +64,7 @@ export default function StudentDashboard() {
   const [role, setRole] = useState<string>("")
   const [student, setStudent] = useState<StudentInfo | null>(null)
   const [sessions, setSessions] = useState<SessionInfo[]>([])
+  const [ratrapages, setRatrapages] = useState<RatrapageData[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>("")
 
@@ -65,6 +94,21 @@ export default function StudentDashboard() {
           : (dataSessions.sessions ?? [])
         setSessions(sessionsData)
         console.log('fetched sessions:', sessionsData)
+
+        // Fetch ratrapages if student has a class
+        if (dataStudent.class?.id) {
+          try {
+            const resRatrapages = await fetch(`http://localhost:8007/fetch_ratrapages/${dataStudent.class.id}`, {
+              headers: { Authorization: `Bearer ${token}` },
+            })
+            if (resRatrapages.ok) {
+              const dataRatrapages: RatrapageData[] = await resRatrapages.json()
+              setRatrapages(Array.isArray(dataRatrapages) ? dataRatrapages : [])
+            }
+          } catch (ratrapageErr) {
+            console.log('Could not fetch ratrapages:', ratrapageErr)
+          }
+        }
       } catch (err) {
         console.error(err)
         setError("Unable to fetch data")
@@ -295,6 +339,83 @@ export default function StudentDashboard() {
             )
           })}
           </div>
+
+          {/* Ratrapages Section */}
+          {ratrapages.length > 0 && (
+            <div className="mt-8">
+              <div className="mb-6 text-center">
+                <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-purple-800 to-pink-800">
+                  Ratrapage Sessions
+                </h2>
+              </div>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {ratrapages.map((ratrapage) => {
+                    const professor = ratrapage.professor
+                    const room = ratrapage.room
+                    const subject = ratrapage.subject
+                    
+                    return (
+                      <div key={ratrapage.ratrapage_id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200 shadow-sm hover:shadow-md transition-all">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1">
+                            <h3 className="text-lg font-bold text-purple-700 mb-1">
+                              {subject?.subject_name || 'Subject'}
+                            </h3>
+                            <p className="text-sm text-gray-600">
+                              📅 {new Date(ratrapage.date).toLocaleDateString('en-US', { 
+                                weekday: 'long', 
+                                year: 'numeric', 
+                                month: 'long', 
+                                day: 'numeric' 
+                              })}
+                            </p>
+                          </div>
+                        </div>
+                        
+                        <div className="space-y-2 mb-3">
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">🕐</span>
+                            <span>
+                              {new Date(ratrapage.start_time).toLocaleTimeString('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })} - {new Date(ratrapage.end_time).toLocaleTimeString('en-US', { 
+                                hour: '2-digit', 
+                                minute: '2-digit' 
+                              })}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">👤</span>
+                            <span>
+                              {professor ? `${professor.first_name} ${professor.last_name}` : 'Professor'}
+                            </span>
+                          </div>
+                          
+                          <div className="flex items-center text-sm text-gray-700">
+                            <span className="mr-2">📍</span>
+                            <span>
+                              {room?.room_name || 'Room'} {room?.type && `(${room.type})`}
+                            </span>
+                          </div>
+                        </div>
+                        
+                        {ratrapage.description && (
+                          <div className="mt-3 pt-3 border-t border-purple-200">
+                            <p className="text-xs text-gray-600 italic">
+                              {ratrapage.description}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

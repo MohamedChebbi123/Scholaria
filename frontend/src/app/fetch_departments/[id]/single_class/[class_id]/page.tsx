@@ -52,6 +52,34 @@ interface SessionData {
   subject_id?: number
 }
 
+interface RatrapageData {
+  ratrapage_id: number
+  user_id: number
+  class_id: number
+  room_id: number
+  department_id: number
+  subject_id: number
+  date: string
+  start_time: string
+  end_time: string
+  description?: string
+  professor?: {
+    user_id: number
+    first_name: string
+    last_name: string
+    email: string
+  }
+  room?: {
+    room_id: number
+    room_name: string
+    type: string
+  }
+  subject?: {
+    subject_id: number
+    subject_name: string
+  }
+}
+
 export default function SingleClassPage() {
   const { id, class_id } = useParams()
   const router = useRouter()
@@ -67,6 +95,21 @@ export default function SingleClassPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [role, setRole] = useState<string | null>(null)
+  
+  // Ratrapage states
+  const [showRatrapageModal, setShowRatrapageModal] = useState(false)
+  const [ratrapages, setRatrapages] = useState<RatrapageData[]>([])
+  const [loadingRatrapages, setLoadingRatrapages] = useState(false)
+  const [editingRatrapageId, setEditingRatrapageId] = useState<number | null>(null)
+  const [ratrapageForm, setRatrapageForm] = useState({
+    user_id: "",
+    room_id: "",
+    subject_id: "",
+    date: "",
+    start_time: "",
+    end_time: "",
+    description: ""
+  })
 
   const token = typeof window !== "undefined" ? localStorage.getItem("token") : null
   const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
@@ -119,21 +162,23 @@ export default function SingleClassPage() {
       try {
         setLoading(true)
 
-        const [classRes, profRes, roomRes, sessionsRes] = await Promise.all([
+        const [classRes, profRes, roomRes, sessionsRes, ratrapagesRes] = await Promise.all([
           fetch(`http://127.0.0.1:8001/fetch_class/${class_id}`, { headers: { Authorization: `Bearer ${token}` } }),
           fetch(`http://127.0.0.1:8003/fetch_professors`, { headers: { Authorization: `Bearer ${token}` } }),
           fetch(`http://127.0.0.1:8003/fetch_rooms/${id}`, { headers: { Authorization: `Bearer ${token}` } }),
           fetch(`http://127.0.0.1:8003/fetch_sessions/${class_id}`, { headers: { Authorization: `Bearer ${token}` } }),
+          fetch(`http://127.0.0.1:8007/fetch_ratrapages/${class_id}`, { headers: { Authorization: `Bearer ${token}` } }),
         ])
 
-        const [classData, profData, roomData, sessionsData] = await Promise.all([
-          classRes.json(), profRes.json(), roomRes.json(), sessionsRes.json()
+        const [classData, profData, roomData, sessionsData, ratrapagesData] = await Promise.all([
+          classRes.json(), profRes.json(), roomRes.json(), sessionsRes.json(), ratrapagesRes.json()
         ])
 
         setClassInfo(classData)
         setProfessors(Array.isArray(profData) ? profData : [])
         setRooms(Array.isArray(roomData) ? roomData : [])
         setSessions(Array.isArray(sessionsData) ? sessionsData : [])
+        setRatrapages(Array.isArray(ratrapagesData) ? ratrapagesData : [])
         // Debug: log sessions returned from API to help verify shape
         console.debug('fetched sessions:', sessionsData)
 
@@ -200,6 +245,142 @@ export default function SingleClassPage() {
       setSubjectId(null)
     } else {
       alert(`❌ ${data.detail || "Error adding session"}`)
+    }
+  }
+
+  const handleAddRatrapage = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!ratrapageForm.user_id || !ratrapageForm.room_id || !ratrapageForm.subject_id || 
+        !ratrapageForm.date || !ratrapageForm.start_time || !ratrapageForm.end_time) {
+      alert("Please fill all required fields")
+      return
+    }
+
+    if (editingRatrapageId) {
+      await handleUpdateRatrapage()
+    } else {
+      await handleCreateRatrapage()
+    }
+  }
+
+  const handleCreateRatrapage = async () => {
+    const res = await fetch("http://127.0.0.1:8007/add_ratrappage", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        user_id: parseInt(ratrapageForm.user_id),
+        class_id: parseInt(class_id as string),
+        room_id: parseInt(ratrapageForm.room_id),
+        department_id: parseInt(id as string),
+        subject_id: parseInt(ratrapageForm.subject_id),
+        date: ratrapageForm.date,
+        start_time: `${ratrapageForm.date}T${ratrapageForm.start_time}:00`,
+        end_time: `${ratrapageForm.date}T${ratrapageForm.end_time}:00`,
+        description: ratrapageForm.description || null
+      }),
+    })
+
+    const data = await res.json().catch(() => ({ detail: "Invalid JSON response" }))
+    if (res.ok) {
+      alert("✅ Ratrapage added successfully!")
+      await refreshRatrapages()
+      resetRatrapageForm()
+    } else {
+      alert(`❌ ${data.detail || "Error adding ratrapage"}`)
+    }
+  }
+
+  const handleUpdateRatrapage = async () => {
+    const res = await fetch(`http://127.0.0.1:8007/update_ratrapage/${editingRatrapageId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        user_id: parseInt(ratrapageForm.user_id),
+        class_id: parseInt(class_id as string),
+        room_id: parseInt(ratrapageForm.room_id),
+        department_id: parseInt(id as string),
+        subject_id: parseInt(ratrapageForm.subject_id),
+        date: ratrapageForm.date,
+        start_time: `${ratrapageForm.date}T${ratrapageForm.start_time}:00`,
+        end_time: `${ratrapageForm.date}T${ratrapageForm.end_time}:00`,
+        description: ratrapageForm.description || null
+      }),
+    })
+
+    const data = await res.json().catch(() => ({ detail: "Invalid JSON response" }))
+    if (res.ok) {
+      alert("✅ Ratrapage updated successfully!")
+      await refreshRatrapages()
+      resetRatrapageForm()
+    } else {
+      alert(`❌ ${data.detail || "Error updating ratrapage"}`)
+    }
+  }
+
+  const refreshRatrapages = async () => {
+    const ratrapagesRes = await fetch(`http://127.0.0.1:8007/fetch_ratrapages/${class_id}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    const ratrapagesData = await ratrapagesRes.json()
+    setRatrapages(Array.isArray(ratrapagesData) ? ratrapagesData : [])
+  }
+
+  const resetRatrapageForm = () => {
+    setShowRatrapageModal(false)
+    setEditingRatrapageId(null)
+    setRatrapageForm({
+      user_id: "",
+      room_id: "",
+      subject_id: "",
+      date: "",
+      start_time: "",
+      end_time: "",
+      description: ""
+    })
+  }
+
+  const handleEditRatrapage = (ratrapage: RatrapageData) => {
+    const startTime = new Date(ratrapage.start_time).toTimeString().slice(0, 5)
+    const endTime = new Date(ratrapage.end_time).toTimeString().slice(0, 5)
+    
+    setEditingRatrapageId(ratrapage.ratrapage_id)
+    setRatrapageForm({
+      user_id: ratrapage.user_id.toString(),
+      room_id: ratrapage.room_id.toString(),
+      subject_id: ratrapage.subject_id.toString(),
+      date: ratrapage.date,
+      start_time: startTime,
+      end_time: endTime,
+      description: ratrapage.description || ""
+    })
+    setShowRatrapageModal(true)
+  }
+
+  const handleDeleteRatrapage = async (ratrapageId: number) => {
+    if (!confirm("Are you sure you want to delete this ratrapage session?")) {
+      return
+    }
+
+    const res = await fetch(`http://127.0.0.1:8007/delete_ratrapage/${ratrapageId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    const data = await res.json().catch(() => ({ detail: "Invalid JSON response" }))
+    if (res.ok) {
+      alert("✅ Ratrapage deleted successfully!")
+      await refreshRatrapages()
+    } else {
+      alert(`❌ ${data.detail || "Error deleting ratrapage"}`)
     }
   }
 
@@ -378,9 +559,19 @@ export default function SingleClassPage() {
 
             {/* Schedule Section */}
             <div className="mb-8">
-              <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800 mb-4 text-center">
-                Weekly Schedule
-              </h2>
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800 text-center flex-1">
+                  Weekly Schedule
+                </h2>
+                {role === "administrative" && (
+                  <button
+                    onClick={() => setShowRatrapageModal(true)}
+                    className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+                  >
+                    + Add Ratrapage
+                  </button>
+                )}
+              </div>
               <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="min-w-full table-fixed border-collapse text-sm">
@@ -408,6 +599,251 @@ export default function SingleClassPage() {
                 </div>
               </div>
             </div>
+
+            {/* Ratrapages Section */}
+            <div className="mb-8">
+              <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-purple-800 to-pink-800 mb-4 text-center">
+                Ratrapage Sessions
+              </h2>
+              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                {ratrapages.length === 0 ? (
+                  <div className="text-center py-12">
+                    <svg className="w-20 h-20 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <h3 className="text-xl font-semibold text-gray-400 mb-2">No Ratrapage Sessions</h3>
+                    <p className="text-gray-500">No ratrapage sessions have been scheduled yet.</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {ratrapages.map((ratrapage) => {
+                      const professor = ratrapage.professor
+                      const room = ratrapage.room
+                      const subject = ratrapage.subject
+                      
+                      return (
+                        <div key={ratrapage.ratrapage_id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200 shadow-sm hover:shadow-md transition-all relative">
+                          {role === "administrative" && (
+                            <div className="absolute top-3 right-3 flex gap-2">
+                              <button
+                                onClick={() => handleEditRatrapage(ratrapage)}
+                                className="bg-blue-500 hover:bg-blue-600 text-white p-2 rounded-lg transition-colors shadow-sm"
+                                title="Edit"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                              </button>
+                              <button
+                                onClick={() => handleDeleteRatrapage(ratrapage.ratrapage_id)}
+                                className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg transition-colors shadow-sm"
+                                title="Delete"
+                              >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                              </button>
+                            </div>
+                          )}
+                          
+                          <div className="flex items-start justify-between mb-3">
+                            <div className="flex-1 pr-20">
+                              <h3 className="text-lg font-bold text-purple-700 mb-1">
+                                {subject?.subject_name || 'Subject'}
+                              </h3>
+                              <p className="text-sm text-gray-600">
+                                📅 {new Date(ratrapage.date).toLocaleDateString('en-US', { 
+                                  weekday: 'long', 
+                                  year: 'numeric', 
+                                  month: 'long', 
+                                  day: 'numeric' 
+                                })}
+                              </p>
+                            </div>
+                          </div>
+                          
+                          <div className="space-y-2 mb-3">
+                            <div className="flex items-center text-sm text-gray-700">
+                              <span className="mr-2">🕐</span>
+                              <span>
+                                {new Date(ratrapage.start_time).toLocaleTimeString('en-US', { 
+                                  hour: '2-digit', 
+                                  minute: '2-digit' 
+                                })} - {new Date(ratrapage.end_time).toLocaleTimeString('en-US', { 
+                                  hour: '2-digit', 
+                                  minute: '2-digit' 
+                                })}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center text-sm text-gray-700">
+                              <span className="mr-2">👤</span>
+                              <span>
+                                {professor ? `${professor.first_name} ${professor.last_name}` : 'Professor'}
+                              </span>
+                            </div>
+                            
+                            <div className="flex items-center text-sm text-gray-700">
+                              <span className="mr-2">📍</span>
+                              <span>
+                                {room?.room_name || 'Room'} {room?.type && `(${room.type})`}
+                              </span>
+                            </div>
+                          </div>
+                          
+                          {ratrapage.description && (
+                            <div className="mt-3 pt-3 border-t border-purple-200">
+                              <p className="text-xs text-gray-600 italic">
+                                {ratrapage.description}
+                              </p>
+                            </div>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Ratrapage Modal */}
+            {showRatrapageModal && (
+              <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                <form onSubmit={handleAddRatrapage} className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto">
+                  <h2 className="text-2xl font-bold mb-4 text-gray-800 text-center">
+                    {editingRatrapageId ? "Edit Ratrapage Session" : "Add Ratrapage Session"}
+                  </h2>
+
+                  <div className="space-y-4">
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Professor *</label>
+                      <select
+                        value={ratrapageForm.user_id}
+                        onChange={(e) => setRatrapageForm({...ratrapageForm, user_id: e.target.value})}
+                        className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                        required
+                      >
+                        <option value="">Select Professor</option>
+                        {professors.map(prof => (
+                          <option key={prof.user_id} value={prof.user_id}>
+                            {prof.first_name} {prof.last_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Subject *</label>
+                      <select
+                        value={ratrapageForm.subject_id}
+                        onChange={(e) => setRatrapageForm({...ratrapageForm, subject_id: e.target.value})}
+                        className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                        required
+                      >
+                        <option value="">Select Subject</option>
+                        {professors.flatMap(prof => prof.subjects).filter((subj, index, self) => 
+                          index === self.findIndex(s => s.subject_id === subj.subject_id)
+                        ).map(subject => (
+                          <option key={subject.subject_id} value={subject.subject_id}>
+                            {subject.subject_name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Room *</label>
+                      <select
+                        value={ratrapageForm.room_id}
+                        onChange={(e) => setRatrapageForm({...ratrapageForm, room_id: e.target.value})}
+                        className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                        required
+                      >
+                        <option value="">Select Room</option>
+                        {rooms.map(room => (
+                          <option key={room.room_id} value={room.room_id}>
+                            {room.room_name} ({room.type})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Date *</label>
+                      <input
+                        type="date"
+                        value={ratrapageForm.date}
+                        onChange={(e) => setRatrapageForm({...ratrapageForm, date: e.target.value})}
+                        className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                        required
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Start Time *</label>
+                        <input
+                          type="time"
+                          value={ratrapageForm.start_time}
+                          onChange={(e) => setRatrapageForm({...ratrapageForm, start_time: e.target.value})}
+                          className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                          required
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">End Time *</label>
+                        <input
+                          type="time"
+                          value={ratrapageForm.end_time}
+                          onChange={(e) => setRatrapageForm({...ratrapageForm, end_time: e.target.value})}
+                          className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                      <textarea
+                        value={ratrapageForm.description}
+                        onChange={(e) => setRatrapageForm({...ratrapageForm, description: e.target.value})}
+                        className="block w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-colors"
+                        rows={3}
+                        placeholder="Optional description..."
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3 mt-6">
+                    <button 
+                      type="submit" 
+                      className="flex-1 bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg"
+                    >
+                      {editingRatrapageId ? "Update Ratrapage" : "Add Ratrapage"}
+                    </button>
+                    <button 
+                      type="button" 
+                      onClick={() => {
+                        setShowRatrapageModal(false)
+                        setEditingRatrapageId(null)
+                        setRatrapageForm({
+                          user_id: "",
+                          room_id: "",
+                          subject_id: "",
+                          date: "",
+                          start_time: "",
+                          end_time: "",
+                          description: ""
+                        })
+                      }} 
+                      className="flex-1 bg-gray-500 hover:bg-gray-600 text-white font-semibold px-6 py-3 rounded-lg transition-all duration-200"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
 
             {/* Add Session Modal */}
             {selectedCell && (
