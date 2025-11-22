@@ -427,3 +427,33 @@ def fetch_students_for_admin(authorization: str | None = Header(None), db: Sessi
         }
         for std in students 
     ]
+    
+def delete_department(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user_id = payload["sub"]
+    
+    found_user = db.query(Users).filter(Users.user_id == user_id, Users.role == "administrative").first()
+    if not found_user:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="You are not allowed to perform this action")
+    
+    # Find the department
+    department = db.query(Department).filter(Department.id == department_id).first()
+    if not department:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Department not found")
+    
+    # Delete the department (cascade will handle related records)
+    db.delete(department)
+    db.commit()
+    
+    return {"message": "Department deleted successfully"}

@@ -7,6 +7,7 @@ from Models import Session
 from Models import Absence
 from Models import Message
 from Models import Events
+from Models import Event_association
 from Routes import events_route
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI

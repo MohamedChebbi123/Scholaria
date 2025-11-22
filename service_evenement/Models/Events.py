@@ -14,4 +14,4 @@ class Events(Base):
 
     details = Column(Text)
     event_type = Column(String)
-    
+    event_attendees = relationship("Event_association", back_populates="event")
