@@ -15,3 +15,4 @@ class Absence(Base):
     user = relationship("Users", back_populates="absences")
     class_ = relationship("Classes", back_populates="absences")
     session = relationship("Session", back_populates="absences")
+    demandes = relationship("Demande", back_populates="absence")

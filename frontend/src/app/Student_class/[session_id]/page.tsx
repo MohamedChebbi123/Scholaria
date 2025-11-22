@@ -44,6 +44,14 @@ export default function SessionDetailPage() {
   const [absenceInfo, setAbsenceInfo] = useState<AbsenceInfo | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>("")
+  
+  // Absence demand form state
+  const [showDemandForm, setShowDemandForm] = useState(false)
+  const [demandReason, setDemandReason] = useState("")
+  const [demandDocument, setDemandDocument] = useState<File | null>(null)
+  const [submittingDemand, setSubmittingDemand] = useState(false)
+  const [demandError, setDemandError] = useState("")
+  const [demandSuccess, setDemandSuccess] = useState("")
 
   useEffect(() => {
     const fetchSessionDetail = async () => {
@@ -87,6 +95,74 @@ export default function SessionDetailPage() {
       fetchSessionDetail()
     }
   }, [session_id, router])
+
+  const handleSubmitDemand = async (e: React.FormEvent) => {
+    e.preventDefault()
+    
+    if (!absenceInfo?.absence_id) {
+      setDemandError("No absence ID found")
+      return
+    }
+
+    if (!demandReason.trim()) {
+      setDemandError("Please provide a reason")
+      return
+    }
+
+    if (!demandDocument) {
+      setDemandError("Please upload a document")
+      return
+    }
+
+    setSubmittingDemand(true)
+    setDemandError("")
+    setDemandSuccess("")
+
+    try {
+      const token = localStorage.getItem("token")
+      const formData = new FormData()
+      formData.append("reason", demandReason)
+      formData.append("document", demandDocument)
+      formData.append("absence_id", absenceInfo.absence_id.toString())
+
+      const response = await fetch("http://localhost:8004/demand_absence", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        body: formData,
+      })
+
+      if (!response.ok) {
+        const errorData = await response.json()
+        throw new Error(errorData.detail || "Failed to submit absence demand")
+      }
+
+      const result = await response.json()
+      setDemandSuccess(result.msg || "Absence demand submitted successfully!")
+      
+      // Reset form
+      setDemandReason("")
+      setDemandDocument(null)
+      
+      // Close form after 2 seconds
+      setTimeout(() => {
+        setShowDemandForm(false)
+        setDemandSuccess("")
+      }, 2000)
+    } catch (err: any) {
+      console.error(err)
+      setDemandError(err.message || "Failed to submit demand")
+    } finally {
+      setSubmittingDemand(false)
+    }
+  }
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setDemandDocument(e.target.files[0])
+    }
+  }
 
   if (loading) {
     return (
@@ -199,6 +275,16 @@ export default function SessionDetailPage() {
                           ? `You were marked absent on ${absenceInfo.date ? new Date(absenceInfo.date).toLocaleDateString() : "this session"}.`
                           : `You were marked present on ${absenceInfo.date ? new Date(absenceInfo.date).toLocaleDateString() : "this session"}.`}
                       </p>
+                      
+                      {/* Request Absence Revocation Button */}
+                      {absenceInfo.is_absent && absenceInfo.absence_id && (
+                        <button
+                          onClick={() => setShowDemandForm(true)}
+                          className="mt-3 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium text-sm"
+                        >
+                          Request Absence Revocation
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -277,6 +363,121 @@ export default function SessionDetailPage() {
               </button>
             </div>
           </div>
+
+          {/* Absence Demand Modal */}
+          {showDemandForm && (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+              <div className="bg-white rounded-xl shadow-2xl max-w-md w-full p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-2xl font-bold text-gray-800">Request Absence Revocation</h2>
+                  <button
+                    onClick={() => {
+                      setShowDemandForm(false)
+                      setDemandError("")
+                      setDemandSuccess("")
+                    }}
+                    className="text-gray-500 hover:text-gray-700 text-2xl"
+                  >
+                    ×
+                  </button>
+                </div>
+
+                {demandSuccess && (
+                  <div className="mb-4 p-3 bg-green-50 border border-green-300 rounded-lg text-green-700 text-sm">
+                    {demandSuccess}
+                  </div>
+                )}
+
+                {demandError && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-300 rounded-lg text-red-700 text-sm">
+                    {demandError}
+                  </div>
+                )}
+
+                <form onSubmit={handleSubmitDemand} className="space-y-4">
+                  {/* Absence ID Display */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Absence ID
+                    </label>
+                    <input
+                      type="text"
+                      value={absenceInfo?.absence_id || ""}
+                      disabled
+                      className="w-full px-4 py-2 bg-gray-100 border border-gray-300 rounded-lg text-gray-700"
+                    />
+                  </div>
+
+                  {/* Reason Input */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Reason for Revocation <span className="text-red-500">*</span>
+                    </label>
+                    <textarea
+                      value={demandReason}
+                      onChange={(e) => setDemandReason(e.target.value)}
+                      placeholder="Explain why you were absent and why this absence should be revoked..."
+                      rows={4}
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                      required
+                    />
+                  </div>
+
+                  {/* Document Upload */}
+                  <div>
+                    <label className="block text-sm font-semibold text-gray-700 mb-2">
+                      Supporting Document <span className="text-red-500">*</span>
+                    </label>
+                    <div className="border-2 border-dashed border-gray-300 rounded-lg p-4 text-center hover:border-blue-500 transition-colors">
+                      <input
+                        type="file"
+                        onChange={handleFileChange}
+                        accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                        className="hidden"
+                        id="document-upload"
+                        required
+                      />
+                      <label
+                        htmlFor="document-upload"
+                        className="cursor-pointer flex flex-col items-center"
+                      >
+                        <span className="text-3xl mb-2">📄</span>
+                        <span className="text-sm text-gray-600">
+                          {demandDocument ? demandDocument.name : "Click to upload document"}
+                        </span>
+                        <span className="text-xs text-gray-500 mt-1">
+                          PDF, JPG, PNG, DOC, DOCX
+                        </span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDemandForm(false)
+                        setDemandError("")
+                        setDemandSuccess("")
+                      }}
+                      className="flex-1 px-4 py-2 bg-gray-300 text-gray-700 rounded-lg hover:bg-gray-400 transition-colors font-medium"
+                      disabled={submittingDemand}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="flex-1 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium disabled:bg-gray-400 disabled:cursor-not-allowed"
+                      disabled={submittingDemand}
+                    >
+                      {submittingDemand ? "Submitting..." : "Submit Request"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

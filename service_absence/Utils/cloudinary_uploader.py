@@ -14,7 +14,7 @@ cloudinary.config(
 )
 
 def upload_user_profile_image(file: UploadFile) -> str:
-    if not (file.filename.lower().endswith(".png") or  file.filename.lower().endswith(".jpg") or file.filename.lower().endswith(".jpeg")):
+    if not (file.filename.lower().endswith(".png") or  file.filename.lower().endswith(".jpg") or file.filename.lower().endswith(".jpeg")or file.filename.lower().endswith(".pdf")):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST,detail="Image extension must be png, jpeg, or jpg" )
 
     try:

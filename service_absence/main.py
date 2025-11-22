@@ -5,6 +5,7 @@ from Models import Subjects
 from Models import Rooms
 from Models import Session
 from Models import Absence
+from Models import Demande
 from Routes import absence_routes
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
