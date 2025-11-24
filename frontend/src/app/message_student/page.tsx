@@ -8,6 +8,7 @@ interface Student {
   last_name: string
   email: string
   profile_picture: string
+  role: string
 }
 
 interface Message {
@@ -36,6 +37,7 @@ export default function MessageStudent() {
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
   const [editedContent, setEditedContent] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     const fetchStudents = async () => {
@@ -262,6 +264,11 @@ export default function MessageStudent() {
     return <div className="p-4 text-red-500">Error: {error}</div>
   }
 
+  const filteredStudents = students.filter((student) => {
+    const fullName = `${student.first_name} ${student.last_name}`.toLowerCase()
+    return fullName.includes(searchQuery.toLowerCase())
+  })
+
   return (
     <>
     <ProfessorNavbar/>
@@ -276,34 +283,65 @@ export default function MessageStudent() {
             Messages
           </h1>
         </div>
-        <div className="flex-1 overflow-y-auto">
-          {students.map((student) => (
-            <div
-              key={student.user_id}
-              onClick={() => handleSelectStudent(student)}
-              className={`p-4 border-b border-gray-100 cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:shadow-md ${
-                selectedStudent?.user_id === student.user_id ? 'bg-blue-50 border-l-4 border-l-blue-500 shadow-md' : ''
-              }`}
+        <div className="p-4 border-b border-gray-200">
+          <div className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search students..."
+              className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+            />
+            <svg
+              className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              <div className="flex items-center gap-3">
-                {student.profile_picture ? (
-                  <img
-                    src={student.profile_picture}
-                    alt={`${student.first_name} ${student.last_name}`}
-                    className="w-14 h-14 rounded-full object-cover ring-2 ring-blue-200 shadow-sm"
-                  />
-                ) : (
-                  <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
-                    {student.first_name ? student.first_name.charAt(0).toUpperCase() : 'S'}
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto">
+          {filteredStudents.length === 0 ? (
+            <div className="p-4 text-center text-gray-500">
+              No students found
+            </div>
+          ) : (
+            filteredStudents.map((student) => (
+              <div
+                key={student.user_id}
+                onClick={() => handleSelectStudent(student)}
+                className={`p-4 border-b border-gray-100 cursor-pointer transition-all duration-200 hover:bg-blue-50 hover:shadow-md ${
+                  selectedStudent?.user_id === student.user_id ? 'bg-blue-50 border-l-4 border-l-blue-500 shadow-md' : ''
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  {student.profile_picture ? (
+                    <img
+                      src={student.profile_picture}
+                      alt={`${student.first_name} ${student.last_name}`}
+                      className="w-14 h-14 rounded-full object-cover ring-2 ring-blue-200 shadow-sm"
+                    />
+                  ) : (
+                    <div className="w-14 h-14 rounded-full bg-gradient-to-br from-green-400 to-green-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+                      {student.first_name ? student.first_name.charAt(0).toUpperCase() : 'S'}
+                    </div>
+                  )}
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-semibold text-gray-900 truncate">{student.first_name && student.last_name ? `${student.first_name} ${student.last_name}` : 'Unknown'}</h3>
+                    <p className="text-xs text-gray-600 capitalize">{student.role || ''}</p>
+                    <p className="text-sm text-gray-500 truncate">{student.email || ''}</p>
                   </div>
-                )}
-                <div className="flex-1 min-w-0">
-                  <h3 className="font-semibold text-gray-900 truncate">{student.first_name && student.last_name ? `${student.first_name} ${student.last_name}` : 'Unknown'}</h3>
-                  <p className="text-sm text-gray-500 truncate">{student.email || ''}</p>
                 </div>
               </div>
-            </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -326,6 +364,7 @@ export default function MessageStudent() {
               )}
               <div>
                 <h2 className="font-bold text-gray-900 text-lg">{selectedStudent.first_name && selectedStudent.last_name ? `${selectedStudent.first_name} ${selectedStudent.last_name}` : 'Unknown'}</h2>
+                <p className="text-xs text-gray-600 capitalize">{selectedStudent.role || ''}</p>
                 <p className="text-sm text-gray-500 flex items-center gap-1">
                   <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
                   {selectedStudent.email || ''}
@@ -351,7 +390,7 @@ export default function MessageStudent() {
                 messages.map((message) => (
                   <div
                     key={message.id}
-                    className={`flex animate-fadeIn ${
+                    className={`flex animate-fadeIn group ${
                       message.sender === 'professor' ? 'justify-end' : 'justify-start'
                     }`}
                   >

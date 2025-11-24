@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, Form, Header, UploadFile
 from Schemas.absenceshcema import absenceschema
 from sqlalchemy.orm import Session
 from Database.connection import connect_databse
-from Controller.absence_controller import assign_absence, fetch_absence_per_class_session, fetch_absence_per_class_session_admin, fetch_absence_per_class_session_director,fetch_absence_in_session,demand_absence,fetch_requests,accept_demand,reject_demand
+from Controller.absence_controller import assign_absence, fetch_absence_per_class_session, fetch_absence_per_class_session_admin, fetch_absence_per_class_session_director,fetch_absence_in_session,demand_absence,fetch_requests,accept_demand,reject_demand,fetch_student_own_absences_in_session,fetch_all_student_absences_by_subject,fetch_professor_subject_absences,fetch_all_absences_by_subject_admin,fetch_all_absences_by_subject_director
 
 
 router=APIRouter()
@@ -73,3 +73,24 @@ def accept_student_absence(demande_id: int,authorization: str | None = Header(No
 @router.post("/reject_absence/{demande_id}")
 def reject_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
     return reject_demand(demande_id,authorization,db)
+
+@router.get("/student_absence_history/{session_id}")
+def get_student_absence_history(session_id: int, authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return fetch_student_own_absences_in_session(session_id, authorization,db)
+
+@router.get("/student_all_absences")
+def get_student_all_absences(authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return fetch_all_student_absences_by_subject(authorization,db)
+
+@router.get("/professor_subject_absences")
+def get_professor_subject_absences(authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return fetch_professor_subject_absences(authorization,db)
+
+@router.get("/admin_all_absences_by_subject")
+def get_admin_all_absences_by_subject(authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return fetch_all_absences_by_subject_admin(authorization,db)
+
+@router.get("/director_all_absences_by_subject")
+def get_director_all_absences_by_subject(authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return fetch_all_absences_by_subject_director(authorization,db)
+

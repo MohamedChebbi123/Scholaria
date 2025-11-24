@@ -327,3 +327,54 @@ def fetch_user_events(authorization: str | None = Header(None), db: Session = De
         "message": "User registered events fetched successfully",
         "events": registered_events
     }
+    
+def fetch_event_attendees(event_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+
+    admin_id = payload["sub"]
+    
+    # Check if user is admin
+    found_admin = db.query(Users).filter(Users.user_id == admin_id, Users.role == "administrative").first()
+    
+    if not found_admin:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Only administrators can view event attendees")
+    
+    # Check if event exists
+    event = db.query(Events).filter(Events.event_id == event_id).first()
+    
+    if not event:
+        raise HTTPException(status_code=404, detail="Event not found")
+    
+    # Fetch all attendees for this event
+    attendees_registrations = db.query(Event_association).filter(
+        Event_association.event_id == event_id
+    ).all()
+    
+    attendees_list = []
+    for registration in attendees_registrations:
+        user = db.query(Users).filter(Users.user_id == registration.user_id).first()
+        if user:
+            attendees_list.append({
+                "user_id": user.user_id,
+                "first_name": user.first_name,
+                "last_name": user.last_name,
+                "profile_picture":user.profile_picture,
+                "email": user.email,
+                "role": user.role
+            })
+    
+    return {
+        "message": "Event attendees fetched successfully",
+        "event_id": event_id,
+        "event_name": event.event_name,
+        "total_attendees": len(attendees_list),
+        "attendees": attendees_list
+    }

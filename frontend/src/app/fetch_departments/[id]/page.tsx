@@ -38,6 +38,7 @@ interface Subject {
   subject_name: string
   multiplier: number
   professor_id: number
+  professor_name?: string
   department_id: number
 }
 
@@ -220,27 +221,26 @@ export default function DepartmentPage() {
 
     setLoadingSubjects(true)
     try {
-      // Call backend endpoint that returns subjects for a department (name + multiplier)
-      const res = await fetch(`http://127.0.0.1:8001/fetch_classes_for_subject/${id}`, {
+      // Call backend endpoint that returns subjects with professor names
+      const res = await fetch(`http://127.0.0.1:8001/fetch_subjects_with_professors/${id}`, {
         method: "GET",
         headers: {
           "Authorization": `Bearer ${token}`
         },
       })
       if (!res.ok) {
-        // If endpoint doesn't exist yet, set empty array
         setSubjects([])
         return
       }
       const data = await res.json()
       if (Array.isArray(data)) {
-        // Backend returns items like: { subject_name: string, multiplier: number }
-        // Map them into our Subject interface with safe fallbacks so UI can render.
-        const mapped: Subject[] = data.map((s: any, idx: number) => ({
-          subject_id: s.subject_id ?? idx,
-          subject_name: s.subject_name ?? s.name ?? `Subject ${idx + 1}`,
-          multiplier: typeof s.multiplier === 'number' ? s.multiplier : parseFloat(s.multiplier ?? 1) || 1,
+        // Backend returns: { subject_id, subject_name, multiplier, professor_name }
+        const mapped: Subject[] = data.map((s: any) => ({
+          subject_id: s.subject_id,
+          subject_name: s.subject_name,
+          multiplier: s.multiplier,
           professor_id: s.professor_id ?? 0,
+          professor_name: s.professor_name,
           department_id: parseInt(id.toString())
         }))
         setSubjects(mapped)
@@ -255,7 +255,7 @@ export default function DepartmentPage() {
     }
   }
 
-  // Fetch subjects when component loads
+  
   useEffect(() => {
     if (id) {
       fetchSubjects()
@@ -263,7 +263,7 @@ export default function DepartmentPage() {
     }
   }, [id])
 
-  // Handle adding a new class
+  
   const handleAddClass = async () => {
     if (!className || !capacity || !profilePicture || !id) {
       alert("Please fill all required fields")
@@ -495,24 +495,32 @@ export default function DepartmentPage() {
                   <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-purple-500"></div>
                 </div>
               ) : subjects.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                  {subjects.map((subject) => {
-                    const professor = professors.find(p => p.user_id === subject.professor_id)
-                    return (
-                      <div key={subject.subject_id} className="bg-white border border-gray-200 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300 overflow-hidden">
-                        <div className="p-6">
-                          <h3 className="font-bold text-xl mb-2 text-gray-800">{subject.subject_name}</h3>
-                          <p className="text-gray-600 text-sm mb-2">Multiplier: {subject.multiplier}</p>
-                          <p className="text-gray-600 text-sm mb-4">
-                            Professor: {professor ? `${professor.first_name} ${professor.last_name}` : 'Unknown'}
-                          </p>
-                          <div className="flex items-center justify-between pt-4 border-t border-gray-100">
-                            <span className="text-xs text-gray-500 font-medium">Subject ID: {subject.subject_id}</span>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-cols-4 gap-6">
+                  {subjects.map((subject) => (
+                    <div key={subject.subject_id} className="group block overflow-hidden rounded-lg bg-gradient-to-br from-purple-50 to-blue-50 shadow-sm hover:shadow-md transition-all duration-200 border border-purple-100">
+                      <div className="p-5">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
                           </div>
+                          <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">
+                            x{subject.multiplier}
+                          </span>
+                        </div>
+                        <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
+                          {subject.subject_name}
+                        </h3>
+                        <div className="flex items-center text-sm text-gray-600 mt-3">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          <span className="font-medium">{subject.professor_name || 'No professor assigned'}</span>
                         </div>
                       </div>
-                    )
-                  })}
+                    </div>
+                  ))}
                 </div>
               ) : (
                 <div className="text-center py-12 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300">
@@ -759,8 +767,13 @@ export default function DepartmentPage() {
                 <input type="text" placeholder="Enter room name" value={roomName} onChange={(e) => setRoomName(e.target.value)} className="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Type</label>
-                <input type="text" placeholder="e.g. lecture, lab" value={roomType} onChange={(e) => setRoomType(e.target.value)} className="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent" />
+                <label className="block text-sm font-medium text-gray-700 mb-1">Room Type *</label>
+                <select value={roomType} onChange={(e) => setRoomType(e.target.value)} className="border border-gray-300 rounded-lg p-3 w-full focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer bg-white">
+                  <option value="">Select Room Type</option>
+                  <option value="lab">Lab</option>
+                  <option value="amphi">Amphi</option>
+                  <option value="classe">Classe</option>
+                </select>
               </div>
             </div>
             <div className="flex justify-end gap-3 mt-8">

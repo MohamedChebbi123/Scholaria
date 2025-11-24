@@ -8,6 +8,7 @@ interface Professor {
   last_name: string
   email: string
   role: string
+  profile_picture: string
 }
 
 interface Message {
@@ -36,6 +37,7 @@ export default function MessageProfessor() {
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
   const [editedContent, setEditedContent] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     const fetchProfessors = async () => {
@@ -261,6 +263,11 @@ export default function MessageProfessor() {
     return <div className="p-4 text-red-500">Error: {error}</div>
   }
 
+  const filteredProfessors = professors.filter((professor) => {
+    const fullName = `${professor.first_name} ${professor.last_name}`.toLowerCase()
+    return fullName.includes(searchQuery.toLowerCase())
+  })
+
   return (
     <>
     <Studentnavbar/>
@@ -274,8 +281,37 @@ export default function MessageProfessor() {
             </svg>
             Messages</h1>
         </div>
+        <div className="p-4 border-b border-gray-200">
+          <div className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search professors..."
+              className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500"
+            />
+            <svg
+              className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
         <div className="flex-1 overflow-y-auto">
-          {professors.map((professor) => (
+          {filteredProfessors.length === 0 ? (
+            <div className="p-4 text-center text-gray-500">
+              No professors found
+            </div>
+          ) : (
+            filteredProfessors.map((professor) => (
             <div
               key={professor.user_id}
               onClick={() => handleSelectProfessor(professor)}
@@ -284,9 +320,17 @@ export default function MessageProfessor() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                  {professor.first_name ? professor.first_name.charAt(0).toUpperCase() : 'P'}
-                </div>
+                {professor.profile_picture ? (
+                  <img
+                    src={professor.profile_picture}
+                    alt={`${professor.first_name} ${professor.last_name}`}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                    {professor.first_name ? professor.first_name.charAt(0).toUpperCase() : 'P'}
+                  </div>
+                )}
                 <div className="flex-1">
                   <h3 className="font-semibold text-gray-900">{professor.first_name && professor.last_name ? `${professor.first_name} ${professor.last_name}` : 'Unknown'}</h3>
                   <p className="text-xs text-gray-600 capitalize">{professor.role || ''}</p>
@@ -294,7 +338,8 @@ export default function MessageProfessor() {
                 </div>
               </div>
             </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -304,9 +349,17 @@ export default function MessageProfessor() {
           <>
             {/* Chat Header */}
             <div className="bg-white p-4 border-b border-gray-300 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
-                {selectedProfessor.first_name ? selectedProfessor.first_name.charAt(0).toUpperCase() : 'P'}
-              </div>
+              {selectedProfessor.profile_picture ? (
+                <img
+                  src={selectedProfessor.profile_picture}
+                  alt={`${selectedProfessor.first_name} ${selectedProfessor.last_name}`}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center text-white font-semibold">
+                  {selectedProfessor.first_name ? selectedProfessor.first_name.charAt(0).toUpperCase() : 'P'}
+                </div>
+              )}
               <div>
                 <h2 className="font-semibold text-gray-900">{selectedProfessor.first_name && selectedProfessor.last_name ? `${selectedProfessor.first_name} ${selectedProfessor.last_name}` : 'Unknown'}</h2>
                 <p className="text-xs text-gray-600 capitalize">{selectedProfessor.role || ''}</p>

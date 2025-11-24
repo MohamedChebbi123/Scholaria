@@ -92,13 +92,17 @@ export default function CreateDepartment() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="block text-sm font-semibold text-gray-700 mb-2">Department Name</label>
-                <input
-                  type="text"
-                  placeholder="Department Name"
+                <select
                   value={deptName}
                   onChange={(e) => setDeptName(e.target.value)}
-                  className="w-full pl-4 pr-4 py-3 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-gray-50/50 transition-all duration-300"
-                />
+                  className="w-full pl-4 pr-4 py-3 border-2 border-gray-200 rounded-2xl focus:outline-none focus:ring-4 focus:ring-blue-200 focus:border-blue-500 bg-gray-50/50 transition-all duration-300 cursor-pointer"
+                >
+                  <option value="">Select Department</option>
+                  <option value="informatique">Informatique</option>
+                  <option value="genie civil">Génie Civil</option>
+                  <option value="electrique">Électrique</option>
+                  <option value="mecanique">Mécanique</option>
+                </select>
               </div>
 
               <div>

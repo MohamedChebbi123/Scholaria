@@ -35,6 +35,7 @@ export default function EventsModerationPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [events, setEvents] = useState<Event[]>([]);
   const [fetchLoading, setFetchLoading] = useState(true);
+  const [filterType, setFilterType] = useState<string>("all");
 
   useEffect(() => {
     fetchEvents();
@@ -129,6 +130,11 @@ export default function EventsModerationPage() {
     }
   };
 
+  // Filter events based on selected type
+  const filteredEvents = filterType === "all" 
+    ? events 
+    : events.filter(event => event.event_type.toLowerCase() === filterType.toLowerCase());
+
   return (
     <>
       <Adminstrativenavbar />
@@ -144,13 +150,37 @@ export default function EventsModerationPage() {
             </button>
           </div>
 
+          {/* Filter Section */}
+          <div className="mb-6 flex justify-center">
+            <div className="bg-white rounded-lg shadow-md border border-gray-200 p-4 inline-flex items-center gap-4">
+              <label htmlFor="eventFilter" className="text-gray-700 font-semibold">
+                Filter by Type:
+              </label>
+              <select
+                id="eventFilter"
+                value={filterType}
+                onChange={(e) => setFilterType(e.target.value)}
+                className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-700 cursor-pointer"
+              >
+                <option value="all">All Events</option>
+                <option value="academic">Academic</option>
+                <option value="sports">Sports</option>
+                <option value="cultural">Cultural</option>
+                <option value="workshop">Workshop</option>
+                <option value="conference">Conference</option>
+                <option value="exam">Exam</option>
+                <option value="holiday">Holiday</option>
+              </select>
+            </div>
+          </div>
+
           {/* Events list */}
           <div className="bg-white rounded-lg shadow-md p-6">
             {fetchLoading ? (
               <div className="flex justify-center items-center py-12">
                 <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
               </div>
-            ) : events.length === 0 ? (
+            ) : filteredEvents.length === 0 ? (
               <div className="text-center py-12">
                 <svg
                   className="mx-auto h-12 w-12 text-gray-400"
@@ -165,12 +195,16 @@ export default function EventsModerationPage() {
                     d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
                   />
                 </svg>
-                <h3 className="mt-2 text-sm font-medium text-gray-900">No events</h3>
-                <p className="mt-1 text-sm text-gray-500">Get started by creating a new event.</p>
+                <h3 className="mt-2 text-sm font-medium text-gray-900">
+                  {filterType === "all" ? "No events" : `No ${filterType} events`}
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  {filterType === "all" ? "Get started by creating a new event." : "No events match this filter."}
+                </p>
               </div>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {events.map((event) => (
+                {filteredEvents.map((event) => (
                   <Link
                     key={event.event_id}
                     href={`/events_moderation/${event.event_id}`}

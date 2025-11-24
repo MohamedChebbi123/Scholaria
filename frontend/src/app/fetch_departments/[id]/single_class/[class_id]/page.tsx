@@ -384,6 +384,30 @@ export default function SingleClassPage() {
     }
   }
 
+  const handleDeleteSession = async (sessionId: number, e: React.MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (!confirm("Are you sure you want to delete this session?")) {
+      return
+    }
+
+    const res = await fetch(`http://127.0.0.1:8006/delete_session/${sessionId}`, {
+      method: "DELETE",
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    })
+
+    const data = await res.json().catch(() => ({ detail: "Invalid JSON response" }))
+    if (res.ok) {
+      alert("✅ Session deleted successfully!")
+      setSessions(prev => prev.filter(s => s.session_id !== sessionId))
+    } else {
+      alert(`❌ ${data.detail || "Error deleting session"}`)
+    }
+  }
+
   const renderSession = (day: string, timeRange: string) => {
     const [start] = timeRange.split(" - ")
     const session = sessions.find(s =>
@@ -422,12 +446,21 @@ export default function SingleClassPage() {
     return (
       <Link 
         href={`/fetch_departments/${id}/single_class/${class_id}/single_session/${session.session_id}`}
-        className="block h-full"
+        className="block h-full relative group"
       >
         <div className="bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg p-3 text-sm h-full hover:from-blue-200 hover:to-indigo-200 transition-all cursor-pointer shadow-sm hover:shadow-md">
           <div className="font-semibold text-blue-700 mb-1">{subjectName}</div>
           <div className="text-gray-700 text-xs mb-1">👤 {professorName}</div>
           <div className="text-gray-600 text-xs">📍 {roomName}</div>
+          {role === "administrative" && (
+            <button
+              onClick={(e) => handleDeleteSession(session.session_id, e)}
+              className="absolute top-1 right-1 bg-red-500 hover:bg-red-600 text-white rounded-full w-6 h-6 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-md"
+              title="Delete session"
+            >
+              ×
+            </button>
+          )}
         </div>
       </Link>
     )

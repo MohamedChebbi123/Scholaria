@@ -1,6 +1,7 @@
 "use client";
 
 import Studentnavbar from "../components/studentnavbar";
+import ProfessorNavbar from "../components/professornavbar";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 
@@ -17,6 +18,14 @@ export default function MyEventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [filterType, setFilterType] = useState<string>("all");
+  const [role, setRole] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("role");
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     const fetchMyEvents = async () => {
@@ -53,9 +62,15 @@ export default function MyEventsPage() {
     fetchMyEvents();
   }, []);
 
+  // Filter events based on selected type
+  const filteredEvents = filterType === "all" 
+    ? events 
+    : events.filter(event => event.event_type.toLowerCase() === filterType.toLowerCase());
+
   return (
     <>
-      <Studentnavbar />
+      {role==="student" &&<Studentnavbar />}
+      {role==="professor" &&<ProfessorNavbar/>}
       <div className="container mx-auto p-6">
         <div className="flex items-center justify-between mb-6">
           <h1 className="text-3xl font-bold">My Registered Events</h1>
@@ -65,6 +80,30 @@ export default function MyEventsPage() {
           >
             Browse All Events
           </Link>
+        </div>
+
+        {/* Filter Section */}
+        <div className="mb-6 flex justify-center">
+          <div className="bg-white rounded-lg shadow-md border border-gray-200 p-4 inline-flex items-center gap-4">
+            <label htmlFor="eventFilter" className="text-gray-700 font-semibold">
+              Filter by Type:
+            </label>
+            <select
+              id="eventFilter"
+              value={filterType}
+              onChange={(e) => setFilterType(e.target.value)}
+              className="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-gray-700 cursor-pointer"
+            >
+              <option value="all">All Events</option>
+              <option value="academic">Academic</option>
+              <option value="sports">Sports</option>
+              <option value="cultural">Cultural</option>
+              <option value="workshop">Workshop</option>
+              <option value="conference">Conference</option>
+              <option value="exam">Exam</option>
+              <option value="holiday">Holiday</option>
+            </select>
+          </div>
         </div>
         
         {loading && (
@@ -79,7 +118,7 @@ export default function MyEventsPage() {
           </div>
         )}
 
-        {!loading && !error && events.length === 0 && (
+        {!loading && !error && filteredEvents.length === 0 && (
           <div className="text-center py-12 bg-gray-50 rounded-lg">
             <svg
               className="w-16 h-16 mx-auto text-gray-400 mb-4"
@@ -94,7 +133,9 @@ export default function MyEventsPage() {
                 d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
               />
             </svg>
-            <p className="text-gray-600 text-lg mb-4">You haven't registered for any events yet</p>
+            <p className="text-gray-600 text-lg mb-4">
+              {filterType === "all" ? "You haven't registered for any events yet" : `You haven't registered for any ${filterType} events`}
+            </p>
             <Link
               href="/user_event"
               className="text-blue-600 hover:text-blue-800 font-semibold"
@@ -104,9 +145,9 @@ export default function MyEventsPage() {
           </div>
         )}
 
-        {!loading && !error && events.length > 0 && (
+        {!loading && !error && filteredEvents.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {events.map((event) => (
+            {filteredEvents.map((event) => (
               <Link
                 key={event.event_id}
                 href={`/user_event/${event.event_id}`}

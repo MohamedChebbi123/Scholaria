@@ -8,6 +8,8 @@ export default function DirectorPage() {
   const [role, setRole] = useState<string | null>(null)
   const [departments, setDepartments] = useState<any[]>([])
   const [classesList, setClassesList] = useState<any[]>([])
+  const [subjects, setSubjects] = useState<any[]>([])
+  const [sessions, setSessions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -36,9 +38,59 @@ export default function DirectorPage() {
 
       const data = await res.json()
       setDepartments(data)
+      
+      // Fetch subjects for the department
+      if (data.length > 0) {
+        fetchSubjects(data[0].id)
+        fetchSessions(data[0].id)
+      }
 
     } catch (err) {
       console.error(err)
+    }
+  }
+
+  const fetchSubjects = async (departmentId: number) => {
+    try {
+      const token = localStorage.getItem("token")
+
+      const res = await fetch(`http://127.0.0.1:8001/fetch_subjects_with_professors/${departmentId}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      })
+
+      if (!res.ok) throw new Error("Failed to fetch subjects")
+
+      const data = await res.json()
+      setSubjects(data)
+
+    } catch (err) {
+      console.error("Error fetching subjects:", err)
+    }
+  }
+
+  const fetchSessions = async (departmentId: number) => {
+    try {
+      const token = localStorage.getItem("token")
+
+      const res = await fetch(`http://127.0.0.1:8006/fetch_sessions_by_department/${departmentId}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      })
+
+      if (!res.ok) throw new Error("Failed to fetch sessions")
+
+      const data = await res.json()
+      setSessions(data.sessions || [])
+
+    } catch (err) {
+      console.error("Error fetching sessions:", err)
     }
   }
 
@@ -123,6 +175,104 @@ export default function DirectorPage() {
                           <span>Created: {new Date(departments[0].created_at).toLocaleDateString()}</span>
                         </div>
                       </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ============================
+                  SUBJECTS SECTION
+              =============================*/}
+              {subjects.length > 0 && (
+                <div className="max-w-6xl mx-auto mb-16">
+                  <div className="max-w-4xl mx-auto text-center mb-8">
+                    <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800">Subjects</h1>
+                    <p className="text-gray-600 mt-2">View all subjects in your department</p>
+                  </div>
+
+                  <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                      {subjects.map((subject, index) => (
+                        <div
+                          key={subject.subject_id || index}
+                          className="group block overflow-hidden rounded-lg bg-gradient-to-br from-purple-50 to-blue-50 shadow-sm hover:shadow-md transition-all duration-200 border border-purple-100"
+                        >
+                          <div className="p-5">
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                </svg>
+                              </div>
+                              <span className="text-xs font-semibold text-purple-600 bg-purple-100 px-2 py-1 rounded-full">
+                                x{subject.multiplier}
+                              </span>
+                            </div>
+                            <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-purple-600 transition-colors">
+                              {subject.subject_name}
+                            </h3>
+                            <div className="flex items-center text-sm text-gray-600 mt-3">
+                              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 mr-2 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                              </svg>
+                              <span className="font-medium">{subject.professor_name}</span>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* ============================
+                  SESSIONS SECTION
+              =============================*/}
+              {sessions.length > 0 && (
+                <div className="max-w-6xl mx-auto mb-16">
+                  <div className="max-w-4xl mx-auto text-center mb-8">
+                    <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800">Sessions</h1>
+                    <p className="text-gray-600 mt-2">View all sessions in your department</p>
+                  </div>
+
+                  <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full divide-y divide-gray-200">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Day</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Time</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Subject</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Professor</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Class</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Room</th>
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {sessions.map((session, index) => (
+                            <tr key={session.session_id || index} className="hover:bg-gray-50">
+                              <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                                {session.day}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {session.start_time} - {session.end_time}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                {session.subject_name}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {session.professor_name}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {session.class_name}
+                              </td>
+                              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {session.room_name}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </div>
                 </div>

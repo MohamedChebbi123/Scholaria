@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Studentnavbar from '../components/studentnavbar'
+import Directive_navbar from '../components/directive_navbar'
 
 interface Student {
   user_id: number
@@ -9,6 +9,7 @@ interface Student {
   last_name: string
   email: string
   profile_picture?: string
+  role?: string
 }
 
 interface Message {
@@ -37,6 +38,7 @@ export default function MessageDirector() {
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null)
   const [editedContent, setEditedContent] = useState('')
+  const [searchQuery, setSearchQuery] = useState('')
 
   useEffect(() => {
     const fetchStudents = async () => {
@@ -262,9 +264,14 @@ export default function MessageDirector() {
     return <div className="p-4 text-red-500">Error: {error}</div>
   }
 
+  const filteredStudents = students.filter((student) => {
+    const fullName = `${student.first_name} ${student.last_name}`.toLowerCase()
+    return fullName.includes(searchQuery.toLowerCase())
+  })
+
   return (
     <>
-    <Studentnavbar/>
+    <Directive_navbar/>
     <div className="flex h-screen bg-gradient-to-br from-gray-50 to-gray-100">
       {/* Students List - Left Sidebar */}
       <div className="w-80 bg-white shadow-xl flex flex-col">
@@ -275,8 +282,37 @@ export default function MessageDirector() {
             </svg>
             Messages</h1>
         </div>
+        <div className="p-4 border-b border-gray-200">
+          <div className="relative">
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search students..."
+              className="w-full px-4 py-2 pl-10 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"
+            />
+            <svg
+              className="absolute left-3 top-2.5 h-5 w-5 text-gray-400"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+              />
+            </svg>
+          </div>
+        </div>
         <div className="flex-1 overflow-y-auto">
-          {students.map((student) => (
+          {filteredStudents.length === 0 ? (
+            <div className="p-4 text-center text-gray-500">
+              No students found
+            </div>
+          ) : (
+            filteredStudents.map((student) => (
             <div
               key={student.user_id}
               onClick={() => handleSelectStudent(student)}
@@ -285,16 +321,28 @@ export default function MessageDirector() {
               }`}
             >
               <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center text-white font-semibold">
-                  {student.first_name ? student.first_name.charAt(0).toUpperCase() : 'S'}
-                </div>
+                {student.profile_picture ? (
+                  <img
+                    src={student.profile_picture}
+                    alt={`${student.first_name} ${student.last_name}`}
+                    className="w-12 h-12 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="w-12 h-12 rounded-full bg-purple-500 flex items-center justify-center text-white font-semibold">
+                    {student.first_name ? student.first_name.charAt(0).toUpperCase() : 'S'}
+                  </div>
+                )}
                 <div className="flex-1">
                   <h3 className="font-semibold text-gray-900">{student.first_name && student.last_name ? `${student.first_name} ${student.last_name}` : 'Unknown'}</h3>
                   <p className="text-sm text-gray-500 truncate">{student.email || ''}</p>
+                  {student.role && (
+                    <p className="text-xs text-purple-600 font-medium">{student.role}</p>
+                  )}
                 </div>
               </div>
             </div>
-          ))}
+            ))
+          )}
         </div>
       </div>
 
@@ -304,12 +352,23 @@ export default function MessageDirector() {
           <>
             {/* Chat Header */}
             <div className="bg-white p-4 border-b border-gray-300 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-semibold">
-                {selectedStudent.first_name ? selectedStudent.first_name.charAt(0).toUpperCase() : 'S'}
-              </div>
+              {selectedStudent.profile_picture ? (
+                <img
+                  src={selectedStudent.profile_picture}
+                  alt={`${selectedStudent.first_name} ${selectedStudent.last_name}`}
+                  className="w-10 h-10 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center text-white font-semibold">
+                  {selectedStudent.first_name ? selectedStudent.first_name.charAt(0).toUpperCase() : 'S'}
+                </div>
+              )}
               <div>
                 <h2 className="font-semibold text-gray-900">{selectedStudent.first_name && selectedStudent.last_name ? `${selectedStudent.first_name} ${selectedStudent.last_name}` : 'Unknown'}</h2>
                 <p className="text-sm text-gray-500">{selectedStudent.email || ''}</p>
+                {selectedStudent.role && (
+                  <p className="text-xs text-purple-600 font-medium">{selectedStudent.role}</p>
+                )}
               </div>
             </div>
 

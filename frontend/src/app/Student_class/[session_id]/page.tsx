@@ -34,6 +34,30 @@ interface AbsenceInfo {
   message?: string
 }
 
+interface AbsenceRecord {
+  absence_id: number
+  is_absent: boolean
+  date: string | null
+  recorded_at: string
+}
+
+interface StudentAbsenceHistory {
+  session_id: number
+  class_id: number
+  class_name: string
+  subject: string
+  professor: string
+  room: string
+  day: string
+  start_time: string
+  end_time: string
+  student_name: string
+  total_records: number
+  total_absences: number
+  total_present: number
+  absence_history: AbsenceRecord[]
+}
+
 export default function SessionDetailPage() {
   const router = useRouter()
   const params = useParams()
@@ -42,6 +66,7 @@ export default function SessionDetailPage() {
   const [role, setRole] = useState<string>("")
   const [session, setSession] = useState<SessionDetail | null>(null)
   const [absenceInfo, setAbsenceInfo] = useState<AbsenceInfo | null>(null)
+  const [absenceHistory, setAbsenceHistory] = useState<StudentAbsenceHistory | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string>("")
   
@@ -82,6 +107,19 @@ export default function SessionDetailPage() {
         if (absenceResponse.ok) {
           const absenceData: AbsenceInfo = await absenceResponse.json()
           setAbsenceInfo(absenceData)
+        }
+
+        // Fetch student's own absence history for this session
+        const historyResponse = await fetch(
+          `http://localhost:8004/student_absence_history/${session_id}`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          }
+        )
+
+        if (historyResponse.ok) {
+          const historyData: StudentAbsenceHistory = await historyResponse.json()
+          setAbsenceHistory(historyData)
         }
       } catch (err) {
         console.error(err)
@@ -185,7 +223,6 @@ export default function SessionDetailPage() {
         <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-10 px-4">
           <div className="max-w-2xl mx-auto mt-16 text-center">
             <div className="bg-white rounded-xl shadow-sm border border-red-200 p-8">
-              <div className="text-red-500 text-5xl mb-4">⚠️</div>
               <h2 className="text-xl font-semibold text-gray-800 mb-2">Unable to Load Session</h2>
               <p className="text-gray-600">{error || "Session not found"}</p>
               <button
@@ -224,7 +261,6 @@ export default function SessionDetailPage() {
           <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
             <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-8 text-white">
               <div className="flex items-center gap-3 mb-2">
-                <span className="text-3xl">📚</span>
                 <h2 className="text-2xl font-bold">Session Information</h2>
               </div>
               <p className="text-blue-100 text-sm">Session ID: {session.session_id}</p>
@@ -241,13 +277,6 @@ export default function SessionDetailPage() {
                     : "bg-green-50 border-green-300"
                 }`}>
                   <div className="flex items-start gap-4">
-                    <div className="text-4xl">
-                      {absenceInfo.absence_status === "not_recorded"
-                        ? "⏳"
-                        : absenceInfo.is_absent
-                        ? "❌"
-                        : "✅"}
-                    </div>
                     <div className="flex-1">
                       <h3 className={`text-xl font-bold mb-1 ${
                         absenceInfo.absence_status === "not_recorded"
@@ -297,34 +326,30 @@ export default function SessionDetailPage() {
                 <div className="grid md:grid-cols-2 gap-4">
                   <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">📚</span>
                       <h3 className="font-semibold text-gray-800">Subject</h3>
                     </div>
-                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.subject || session.subject_name || "N/A"}</p>
+                    <p className="text-lg text-gray-700">{absenceInfo?.subject || session.subject_name || "N/A"}</p>
                   </div>
 
                   <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">🏫</span>
                       <h3 className="font-semibold text-gray-800">Class</h3>
                     </div>
-                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.class_name || `Class ${session.class_id}`}</p>
+                    <p className="text-lg text-gray-700">{absenceInfo?.class_name || `Class ${session.class_id}`}</p>
                   </div>
 
                   <div className="bg-gradient-to-br from-green-50 to-teal-50 border border-green-100 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">👨‍🏫</span>
                       <h3 className="font-semibold text-gray-800">Professor</h3>
                     </div>
-                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.professor_name || session.professor_name || "N/A"}</p>
+                    <p className="text-lg text-gray-700">{absenceInfo?.professor_name || session.professor_name || "N/A"}</p>
                   </div>
 
                   <div className="bg-gradient-to-br from-orange-50 to-yellow-50 border border-orange-100 rounded-lg p-4">
                     <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">🚪</span>
                       <h3 className="font-semibold text-gray-800">Room</h3>
                     </div>
-                    <p className="text-lg text-gray-700 ml-8">{absenceInfo?.room_name || session.room_name || "N/A"}</p>
+                    <p className="text-lg text-gray-700">{absenceInfo?.room_name || session.room_name || "N/A"}</p>
                   </div>
                 </div>
               </div>
@@ -333,18 +358,16 @@ export default function SessionDetailPage() {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-100 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">📅</span>
                     <h3 className="font-semibold text-gray-800">Day</h3>
                   </div>
-                  <p className="text-lg text-gray-700 ml-8">{absenceInfo?.day || session.day}</p>
+                  <p className="text-lg text-gray-700">{absenceInfo?.day || session.day}</p>
                 </div>
 
                 <div className="bg-gradient-to-br from-purple-50 to-pink-50 border border-purple-100 rounded-lg p-4">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">🕐</span>
                     <h3 className="font-semibold text-gray-800">Time</h3>
                   </div>
-                  <p className="text-lg text-gray-700 ml-8">{absenceInfo?.start_time || session.start_time} - {absenceInfo?.end_time || session.end_time}</p>
+                  <p className="text-lg text-gray-700">{absenceInfo?.start_time || session.start_time} - {absenceInfo?.end_time || session.end_time}</p>
                 </div>
               </div>
 
@@ -363,6 +386,96 @@ export default function SessionDetailPage() {
               </button>
             </div>
           </div>
+
+          {/* Student's Absence History Section */}
+          {absenceHistory && absenceHistory.absence_history.length > 0 && (
+            <div className="mt-8 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-6 text-white">
+                <div className="flex items-center gap-3 mb-2">
+                  <h2 className="text-2xl font-bold">Your Attendance History</h2>
+                </div>
+                <p className="text-sm text-blue-100 mb-3">
+                  All your attendance records for this session
+                </p>
+                <div className="flex gap-6 text-sm">
+                  <span>Total Records: {absenceHistory.total_records}</span>
+                  <span className="text-green-300">Present: {absenceHistory.total_present}</span>
+                  <span className="text-red-300">Absent: {absenceHistory.total_absences}</span>
+                </div>
+              </div>
+
+              <div className="p-6">
+                <div className="space-y-3">
+                  {absenceHistory.absence_history.map((record) => (
+                    <div
+                      key={record.absence_id}
+                      className={`border-2 rounded-lg p-4 flex items-center justify-between ${
+                        record.is_absent
+                          ? "border-red-200 bg-red-50"
+                          : "border-green-200 bg-green-50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-4">
+                        <div>
+                          <h3 className={`text-lg font-bold ${
+                            record.is_absent ? "text-red-800" : "text-green-800"
+                          }`}>
+                            {record.is_absent ? "Marked Absent" : "Marked Present"}
+                          </h3>
+                          <p className="text-sm text-gray-600">
+                            {record.recorded_at}
+                          </p>
+                          {record.date && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              Recorded on: {new Date(record.date).toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-2">
+                        <div
+                          className={`px-4 py-2 rounded-full text-sm font-semibold ${
+                            record.is_absent
+                              ? "bg-red-100 text-red-700"
+                              : "bg-green-100 text-green-700"
+                          }`}
+                        >
+                          {record.is_absent ? "Absent" : "Present"}
+                        </div>
+                        {record.is_absent && (
+                          <button
+                            onClick={() => {
+                              // Find the absence info with this ID
+                              if (absenceInfo?.absence_id === record.absence_id) {
+                                setShowDemandForm(true)
+                              }
+                            }}
+                            className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors text-xs font-medium"
+                          >
+                            Request Revocation
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* No Attendance History Message */}
+          {absenceHistory && absenceHistory.absence_history.length === 0 && (
+            <div className="mt-8 bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden">
+              <div className="p-8 text-center">
+                <h3 className="text-xl font-semibold text-gray-800 mb-2">
+                  No Attendance Records
+                </h3>
+                <p className="text-gray-600">
+                  The professor hasn't taken attendance for this session yet.
+                </p>
+              </div>
+            </div>
+          )}
 
           {/* Absence Demand Modal */}
           {showDemandForm && (
@@ -441,7 +554,6 @@ export default function SessionDetailPage() {
                         htmlFor="document-upload"
                         className="cursor-pointer flex flex-col items-center"
                       >
-                        <span className="text-3xl mb-2">📄</span>
                         <span className="text-sm text-gray-600">
                           {demandDocument ? demandDocument.name : "Click to upload document"}
                         </span>

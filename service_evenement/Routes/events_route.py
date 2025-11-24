@@ -1,4 +1,4 @@
-from Controllers.events_controller import add_event, fetch_events, fetch_event_by_id, update_event, delete_event, add_event_for_user, remove_event_for_user, fetch_user_events
+from Controllers.events_controller import add_event, fetch_events, fetch_event_by_id, update_event, delete_event, add_event_for_user, remove_event_for_user, fetch_user_events, fetch_event_attendees
 from fastapi import APIRouter, Depends, Header
 from sqlalchemy.orm import Session
 from Schemas.event_schema import EventSchema
@@ -39,3 +39,7 @@ def unregister_user_from_event(event_id: int, authorization: str | None = Header
 @router.get("/my_events")
 def get_user_registered_events(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
     return fetch_user_events(authorization, db)
+
+@router.get("/event_attendees/{event_id}")
+def get_event_attendees(event_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    return fetch_event_attendees(event_id, authorization, db)

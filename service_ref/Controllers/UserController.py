@@ -6,12 +6,13 @@ from sqlalchemy.orm import Session
 from Models.Users import Users
 from Models.Classes import Classes
 from Utils.jwt_handler import verify_token
+from Utils.email_sender import send_credentials_email
 import pandas as pd
 
 
 
 
-def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_databse), authorization: str | None = Header(None)):
+async def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_databse), authorization: str | None = Header(None)):
 
     if not authorization:
         raise HTTPException(status_code=401, detail="Authorization header missing")
@@ -45,8 +46,10 @@ def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_databs
                 raise HTTPException(status_code=400, detail=f"Missing column: {col}")
 
         users_added = 0
+        emails_sent = 0
         for _, row in data.iterrows():
-            hashed_password = hash_password(str(row["password_hashed"]))
+            plain_password = str(row["password_hashed"])
+            hashed_password = hash_password(plain_password)
 
            # subject_value = row["subject"] if pd.notna(row["subject"]) else None
 
@@ -72,8 +75,25 @@ def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_databs
             found_class = db.query(Classes).filter(Classes.name == row["class_name"]).first()
             if  found_class:
                new_user.class_id=found_class.id
+            
+            # Send credentials email to the user
+            try:
+                await send_credentials_email(
+                    email=row["email"],
+                    first_name=row["first_name"],
+                    last_name=row["last_name"],
+                    password=plain_password
+                )
+                emails_sent += 1
+            except Exception as email_error:
+                print(f"Failed to send email to {row['email']}: {str(email_error)}")
+                # Continue even if email fails
+        
         db.commit()
-        return {"msg": f"{users_added} users added successfully"}
+        return {
+            "msg": f"{users_added} users added successfully",
+            "emails_sent": f"{emails_sent} credential emails sent"
+        }
 
     except Exception as e:
         db.rollback()

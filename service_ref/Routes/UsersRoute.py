@@ -9,8 +9,8 @@ from Controllers.DepartmentController import fetch_professors_students
 router=APIRouter()
 
 @router.post("/add_users")
-def add_users_as_admin(file: UploadFile = Form(...), db: Session = Depends(connect_databse),authorization: str | None = Header(None)):
-    return add_users(file,db,authorization)
+async def add_users_as_admin(file: UploadFile = Form(...), db: Session = Depends(connect_databse),authorization: str | None = Header(None)):
+    return await add_users(file,db,authorization)
 
 @router.get("/fetch_all_users")
 def fetch_users_as_admin(authorization: str | None = Header(None),db:Session=Depends(connect_databse)):

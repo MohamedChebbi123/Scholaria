@@ -322,6 +322,7 @@ def fetch_professors_students(authorization: str | None = Header(None), db: Sess
             "first_name": pr.first_name,
             "last_name": pr.last_name,
             "role":pr.role,
+            "profile_picture":pr.profile_picture,
             "email": pr.email
         }
         for pr in professors
@@ -357,6 +358,7 @@ def fetch_students_professors(authorization: str | None = Header(None), db: Sess
             "first_name": std.first_name,
             "last_name": std.last_name,
             "email": std.email,
+            "role":std.role,
             "profile_picture":std.profile_picture
         }
         for std in students 
@@ -390,6 +392,7 @@ def fetch_students_for_director(authorization: str | None = Header(None), db: Se
             "first_name": std.first_name,
             "last_name": std.last_name,
             "email": std.email,
+            "role":std.role,
             "profile_picture":std.profile_picture
         }
         for std in students 
@@ -423,6 +426,7 @@ def fetch_students_for_admin(authorization: str | None = Header(None), db: Sessi
             "first_name": std.first_name,
             "last_name": std.last_name,
             "email": std.email,
+            "role":std.role,
             "profile_picture":std.profile_picture
         }
         for std in students 
@@ -457,3 +461,43 @@ def delete_department(department_id: int, authorization: str | None = Header(Non
     db.commit()
     
     return {"message": "Department deleted successfully"}
+
+
+def fetch_subjects_for_director_and_admin(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user_id = payload["sub"]
+    
+    # Verify user is director or admin
+    found_user = db.query(Users).filter(
+        Users.user_id == user_id,
+        Users.role.in_(["director", "administrative"])
+    ).first()
+    
+    if not found_user:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Fetch subjects with professor information
+    subjects = db.query(Subjects).filter(Subjects.department_id == department_id).all()
+    
+    return [
+        {
+            "subject_id": subject.subject_id,
+            "subject_name": subject.subject_name,
+            "multiplier": subject.multiplier,
+            "professor_name": f"{db.query(Users).filter(Users.user_id == subject.professor_id).first().first_name} {db.query(Users).filter(Users.user_id == subject.professor_id).first().last_name}" if subject.professor_id and db.query(Users).filter(Users.user_id == subject.professor_id).first() else "No professor assigned"
+        }
+        for subject in subjects
+    ]
+    

@@ -1,5 +1,5 @@
 from requests import Session
-from Controllers.DepartmentController import add_departement, add_professor_subject_to_class,fetch_department, fetch_professors,fetch_single_department,add_director_to_department, fetch_subjects_per_department,fetch_department_director,fetch_students_professors,fetch_students_professors,fetch_students_for_director,fetch_students_for_admin,delete_department
+from Controllers.DepartmentController import add_departement, add_professor_subject_to_class,fetch_department, fetch_professors,fetch_single_department,add_director_to_department, fetch_subjects_per_department,fetch_department_director,fetch_students_professors,fetch_students_professors,fetch_students_for_director,fetch_students_for_admin,delete_department,fetch_subjects_for_director_and_admin
 from fastapi import APIRouter, Body, Depends, File, Form, Header, Query, UploadFile
 from Database.connection import connect_databse
 from Schemas.director import directorcredentials
@@ -72,3 +72,7 @@ def fetch_student_for_admin(authorization: str | None = Header(None), db: Sessio
 @router.delete("/delete_department/{department_id}")
 def delete_department_as_admin(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
     return delete_department(department_id, authorization, db)
+
+@router.get("/fetch_subjects_with_professors/{department_id}")
+def fetch_subjects_with_professors(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    return fetch_subjects_for_director_and_admin(department_id, authorization, db)

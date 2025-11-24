@@ -171,10 +171,10 @@ export default function ClassPage() {
     return (
       <table className="min-w-full border-collapse text-center text-sm">
         <thead>
-          <tr className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
-            <th className="border border-blue-500 px-3 py-3 font-semibold">Time</th>
+          <tr className="bg-gradient-to-r from-blue-600 to-purple-600">
+            <th className="border border-blue-500 px-3 py-3 font-semibold text-white">Time</th>
             {DAYS.map(day => (
-              <th key={day} className="border border-blue-500 px-3 py-3 font-semibold">
+              <th key={day} className="border border-blue-500 px-3 py-3 font-semibold text-white">
                 {day}
               </th>
             ))}
@@ -203,7 +203,7 @@ export default function ClassPage() {
                       key={key}
                       className={`border border-gray-300 px-3 py-3 ${
                         sess
-                          ? "bg-gradient-to-br from-blue-100 to-indigo-100 font-medium text-gray-800"
+                          ? "bg-gradient-to-br from-blue-100 to-purple-100 font-medium text-gray-800"
                           : "bg-white text-gray-400"
                       }`}
                     >
@@ -243,7 +243,7 @@ export default function ClassPage() {
     return (
       <>
         <ProfessorNavbar />
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-10 px-4">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 py-10 px-4">
           <div className="py-16 text-center">
             <div className="animate-spin w-12 h-12 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
             <p className="text-gray-700">Loading class details...</p>
@@ -257,9 +257,9 @@ export default function ClassPage() {
     return (
       <>
         <ProfessorNavbar />
-        <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-10 px-4">
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 py-10 px-4">
           <div className="max-w-2xl mx-auto mt-16 text-center">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 p-8">
               <p className="text-gray-600 text-lg">Class not found</p>
             </div>
           </div>
@@ -271,17 +271,17 @@ export default function ClassPage() {
   return (
     <>
       <ProfessorNavbar />
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 py-10 px-4">
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50 py-10 px-4">
         <div className="container mx-auto max-w-7xl">
           {/* Class Header Section */}
           <div className="mb-8">
             <div className="text-center mb-6">
-              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800">
+              <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600">
                 {classInfo.name}
               </h1>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 p-6">
               <div className="flex flex-col md:flex-row gap-6 items-start">
                 {classInfo.profile_picture && (
                   <div className="w-full md:w-64 h-48 flex-shrink-0">
@@ -294,19 +294,19 @@ export default function ClassPage() {
                 )}
                 <div className="flex-1">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 border border-blue-100">
-                      <p className="text-sm text-gray-600 mb-1">Capacity</p>
-                      <p className="text-2xl font-bold text-blue-600">{classInfo.capacity}</p>
+                    <div className="bg-gradient-to-br from-blue-100 to-blue-200 rounded-lg p-4 border border-blue-300">
+                      <p className="text-sm text-blue-700 mb-1">Capacity</p>
+                      <p className="text-2xl font-bold text-blue-900">{classInfo.capacity}</p>
                     </div>
-                    <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-4 border border-purple-100">
-                      <p className="text-sm text-gray-600 mb-1">Total Students</p>
-                      <p className="text-2xl font-bold text-purple-600">{classInfo.users.length}</p>
+                    <div className="bg-gradient-to-br from-purple-100 to-purple-200 rounded-lg p-4 border border-purple-300">
+                      <p className="text-sm text-purple-700 mb-1">Total Students</p>
+                      <p className="text-2xl font-bold text-purple-900">{classInfo.users.length}</p>
                     </div>
                   </div>
                   {classInfo.description && (
-                    <div className="mt-4 p-4 bg-gray-50 rounded-lg">
-                      <p className="text-sm text-gray-500 mb-1">Description</p>
-                      <p className="text-gray-700">{classInfo.description}</p>
+                    <div className="mt-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                      <p className="text-sm text-gray-600 mb-1">Description</p>
+                      <p className="text-gray-800">{classInfo.description}</p>
                     </div>
                   )}
                 </div>
@@ -316,43 +316,43 @@ export default function ClassPage() {
 
           {/* Students Section */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800 mb-4 text-center">
+            <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mb-4 text-center">
               Students
             </h2>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 overflow-hidden">
               {classInfo.users.length === 0 ? (
                 <div className="text-center py-16">
-                  <svg className="w-24 h-24 text-gray-300 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <svg className="w-24 h-24 text-gray-400 mx-auto mb-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
-                  <h3 className="text-2xl font-semibold text-gray-400 mb-2">No Students Found</h3>
+                  <h3 className="text-2xl font-semibold text-gray-600 mb-2">No Students Found</h3>
                   <p className="text-gray-500">No students are enrolled in this class yet.</p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="min-w-full divide-y divide-gray-200">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-gradient-to-r from-blue-600 to-purple-600">
                       <tr>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                           Username
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                           Full name
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                           Email
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                           Role
                         </th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        <th className="px-6 py-3 text-left text-xs font-medium text-white uppercase tracking-wider">
                           Joined at
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="bg-white divide-y divide-gray-200">
+                    <tbody className="divide-y divide-gray-200">
                       {classInfo.users.map((user, index) => (
-                        <tr key={user.user_id} className={`${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'} hover:bg-gray-100 transition-colors`}>
+                        <tr key={user.user_id} className={`${index % 2 === 1 ? 'bg-gray-50' : 'bg-white'} hover:bg-blue-50 transition-colors`}>
                           <td className="px-6 py-4 whitespace-nowrap">
                             <div className="flex items-center">
                               {user.profile_picture ? (
@@ -370,7 +370,7 @@ export default function ClassPage() {
                                 <div className="text-sm font-medium text-gray-900">
                                   {user.first_name?.toLowerCase() || 'user'}
                                 </div>
-                                <div className="text-sm text-gray-500">
+                                <div className="text-sm text-gray-600">
                                   {user.role}
                                 </div>
                               </div>
@@ -407,12 +407,12 @@ export default function ClassPage() {
 
           {/* Schedule Section */}
           <div className="mb-8">
-            <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800 mb-4 text-center">
+            <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 mb-4 text-center">
               Class Schedule
             </h2>
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 overflow-auto">
+            <div className="bg-white rounded-xl shadow-xl border border-gray-200 p-6 overflow-auto">
               {sessions.length === 0 ? (
-                <p className="text-center text-gray-500 py-8">No sessions scheduled yet</p>
+                <p className="text-center text-gray-600 py-8">No sessions scheduled yet</p>
               ) : (
                 renderSchedule()
               )}
@@ -422,23 +422,23 @@ export default function ClassPage() {
           {/* Ratrapages Section */}
           {ratrapages.length > 0 && (
             <div className="mb-8">
-              <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-purple-800 to-pink-800 mb-4 text-center">
+              <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 mb-4 text-center">
                 Ratrapage Sessions
               </h2>
-              <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <div className="bg-white rounded-xl shadow-xl border border-gray-200 p-6">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {ratrapages.map((ratrapage) => {
                     const room = ratrapage.room
                     const subject = ratrapage.subject
                     
                     return (
-                      <div key={ratrapage.ratrapage_id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200 shadow-sm hover:shadow-md transition-all">
+                      <div key={ratrapage.ratrapage_id} className="bg-gradient-to-br from-purple-100 to-pink-100 rounded-lg p-5 border border-purple-300 shadow-lg hover:shadow-xl hover:scale-105 transition-all">
                         <div className="flex items-start justify-between mb-3">
                           <div className="flex-1">
                             <h3 className="text-lg font-bold text-purple-700 mb-1">
                               {subject?.subject_name || 'Subject'}
                             </h3>
-                            <p className="text-sm text-gray-600">
+                            <p className="text-sm text-gray-700">
                               📅 {new Date(ratrapage.date).toLocaleDateString('en-US', { 
                                 weekday: 'long', 
                                 year: 'numeric', 
@@ -479,7 +479,7 @@ export default function ClassPage() {
                         </div>
                         
                         {ratrapage.description && (
-                          <div className="mt-3 pt-3 border-t border-purple-200">
+                          <div className="mt-3 pt-3 border-t border-purple-300">
                             <p className="text-xs text-gray-600 italic">
                               {ratrapage.description}
                             </p>
