@@ -22,7 +22,6 @@ def fetch_sessions_for_department(department_id: int, authorization: str | None 
 
     admin_id = payload["sub"]
 
-    # Check if user is admin
     found_admin = db.query(Users).filter(Users.user_id == admin_id, Users.role.in_(["administrative", "director"])).first()
 
     if not found_admin:
@@ -45,7 +44,6 @@ def fetch_sessions_for_department(department_id: int, authorization: str | None 
         joinedload(Session.room)
     ).all()
 
-    # Format the response
     result = []
     for session in sessions:
         result.append({
@@ -81,19 +79,16 @@ def delete_session(session_id: int, authorization: str | None = Header(None), db
 
     admin_id = payload["sub"]
 
-    # Check if user is admin
     found_admin = db.query(Users).filter(Users.user_id == admin_id, Users.role.in_(["administrative", "director"])).first()
 
     if not found_admin:
         raise HTTPException(status_code=403, detail="Only administrators can delete sessions")
 
-    # Find the session
     session = db.query(Session).filter(Session.session_id == session_id).first()
 
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
-    # Delete the session
     db.delete(session)
     db.commit()
 

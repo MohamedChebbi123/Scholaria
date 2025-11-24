@@ -37,6 +37,15 @@ def add_class_to_department(
     if not found_admin:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED,detail="dont come here")
     
+    # Check if class with same name already exists in this department
+    existing_class = db.query(Classes).filter(
+        Classes.name == name,
+        Classes.department_id == department_id
+    ).first()
+    
+    if existing_class:
+        raise HTTPException(status_code=400, detail="A class with this name already exists in this department")
+    
     image_url=upload_user_profile_image(profile_picture)
     
     new_class=Classes(
@@ -405,3 +414,4 @@ def fetch_users_for_session(class_id: int,
             }
             for student in students
     ]
+    

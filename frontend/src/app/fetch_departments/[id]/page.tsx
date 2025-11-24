@@ -42,6 +42,14 @@ interface Subject {
   department_id: number
 }
 
+interface Director {
+  user_id: number
+  first_name: string
+  last_name: string
+  email: string
+  profile_picture?: string
+}
+
 export default function DepartmentPage() {
   const { id } = useParams()
   const [department, setDepartment] = useState<Department | null>(null)
@@ -53,6 +61,8 @@ export default function DepartmentPage() {
   const [professors, setProfessors] = useState<Professor[]>([])
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [loadingSubjects, setLoadingSubjects] = useState(false)
+  const [director, setDirector] = useState<Director | null>(null)
+  const [loadingDirector, setLoadingDirector] = useState(false)
 
   // Modal state for class
   const [showClassModal, setShowClassModal] = useState(false)
@@ -213,6 +223,36 @@ export default function DepartmentPage() {
     }
   }
 
+  // Fetch director for this department
+  const fetchDirector = async () => {
+    if (!id) return
+    const token = localStorage.getItem("token")
+    if (!token) return
+
+    setLoadingDirector(true)
+    try {
+      const res = await fetch(`http://127.0.0.1:8001/fetch_director_department_info/${id}`, {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        },
+      })
+      if (!res.ok) {
+        setDirector(null)
+        return
+      }
+      const data = await res.json()
+      if (data.director) {
+        setDirector(data.director)
+      }
+    } catch (err) {
+      console.error("Error fetching director:", err)
+      setDirector(null)
+    } finally {
+      setLoadingDirector(false)
+    }
+  }
+
   // Fetch subjects for this department
   const fetchSubjects = async () => {
     if (!id) return
@@ -260,6 +300,7 @@ export default function DepartmentPage() {
     if (id) {
       fetchSubjects()
       fetchProfessors()
+      fetchDirector()
     }
   }, [id])
 
@@ -343,11 +384,42 @@ export default function DepartmentPage() {
       setDirectorEmail("")
       setDirectorPhone("")
       setDirectorPassword("")
+      // Refresh director info
+      fetchDirector()
     } catch (err) {
       console.error("Error adding director:", err)
       alert("Failed to add director.")
     } finally {
       setAddingDirector(false)
+    }
+  }
+
+  // Handle deleting director
+  const handleDeleteDirector = async () => {
+    if (!id) return
+    
+    const confirmDelete = window.confirm("Are you sure you want to remove this director? This action cannot be undone.")
+    if (!confirmDelete) return
+
+    const token = localStorage.getItem("token")
+    if (!token) return
+
+    try {
+      const res = await fetch(`http://127.0.0.1:8001/delete_director/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.detail || "Failed to delete director")
+      alert(data.message || "Director removed successfully")
+      setDirector(null)
+      // Refresh director info
+      fetchDirector()
+    } catch (err) {
+      console.error("Error deleting director:", err)
+      alert("Failed to delete director.")
     }
   }
 
@@ -441,12 +513,53 @@ export default function DepartmentPage() {
               <div className="md:w-1/3">
                 <img src={department.profile_picture || "/default.png"} alt={department.department_name} className="w-full h-64 object-cover rounded-md shadow-md" />
               </div>
-              <div className="md:w-2/3">
-                <h1 className="text-3xl font-bold mb-4 text-gray-800">{department.department_name}</h1>
-                <p className="text-gray-700 mb-4 text-lg leading-relaxed">{department.description}</p>
-                <p className="text-sm text-gray-500 mb-6">
-                  Created at: {new Date(department.created_at).toLocaleDateString()}
-                </p>
+              <div className="md:w-2/3 space-y-6">
+                <div>
+                  <h1 className="text-3xl font-bold mb-4 text-gray-800">{department.department_name}</h1>
+                  <p className="text-gray-700 mb-4 text-lg leading-relaxed">{department.description}</p>
+                  <p className="text-sm text-gray-500 mb-6">
+                    Created at: {new Date(department.created_at).toLocaleDateString()}
+                  </p>
+                </div>
+
+                {/* Director Information */}
+                {director && (
+                  <div className="bg-gradient-to-r from-green-50 to-blue-50 border border-green-200 rounded-lg p-4">
+                    <div className="flex justify-between items-start mb-3">
+                      <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        Department Director
+                      </h3>
+                      <button
+                        onClick={handleDeleteDirector}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50 p-2 rounded-lg transition-colors"
+                        title="Remove Director"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      {director.profile_picture && (
+                        <img src={director.profile_picture} alt={`${director.first_name} ${director.last_name}`} className="w-16 h-16 rounded-full object-cover border-2 border-green-300" />
+                      )}
+                      <div>
+                        <p className="font-semibold text-gray-900">
+                          {director.first_name} {director.last_name}
+                        </p>
+                        <p className="text-sm text-gray-600 flex items-center gap-1">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                          </svg>
+                          {director.email}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <div className="flex gap-3 mt-6 flex-wrap">
                   <button className="bg-green-600 text-white px-6 py-3 rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center gap-2" onClick={() => setShowDirectorModal(true)} >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">

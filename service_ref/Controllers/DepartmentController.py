@@ -34,6 +34,11 @@ def add_departement(
     if not found_user:
         raise HTTPException(status.HTTP_403_FORBIDDEN,detail="you are not allwoed to come here")
     
+    
+    existing_department = db.query(Department).filter(Department.dept_name == dept_name).first()
+    if existing_department:
+        raise HTTPException(status_code=400, detail="A department with this name already exists")
+    
     image_url=upload_user_profile_image(profile_picture)
     
     new_department=Department(
@@ -143,6 +148,13 @@ def add_director_to_department(
     found_department = db.query(Department).filter(Department.id == department_id).first()
     if not found_department:
         raise HTTPException(status_code=404, detail="Department not found")
+
+    if found_department.director_id is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="Department already has a director")
+
+    existing_user = db.query(Users).filter(Users.email == data.email).first()
+    if existing_user:
+        raise HTTPException(status.HTTP_409_CONFLICT, detail="User with this email already exists")
 
     new_director = Users(
         first_name=data.first_name,
@@ -501,3 +513,100 @@ def fetch_subjects_for_director_and_admin(department_id: int, authorization: str
         for subject in subjects
     ]
     
+def fetch_department_director_info(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user_id = payload["sub"]
+    
+    # Verify user is admin or director
+    found_user = db.query(Users).filter(
+        Users.user_id == user_id,
+        Users.role.in_(["administrative", "director"])
+    ).first()
+    
+    if not found_user:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Find the department by ID
+    found_department = db.query(Department).filter(Department.id == department_id).first()
+    
+    if not found_department:
+        raise HTTPException(status_code=404, detail="Department not found")
+    
+    # Get director info if assigned
+    director_info = None
+    if found_department.director_id:
+        director = db.query(Users).filter(Users.user_id == found_department.director_id).first()
+        if director:
+            director_info = {
+                "user_id": director.user_id,
+                "first_name": director.first_name,
+                "last_name": director.last_name,
+                "email": director.email,
+                "profile_picture": director.profile_picture
+            }
+    
+    return {
+        "department": {
+            "id": found_department.id,
+            "department_name": found_department.dept_name,
+            "created_at": found_department.created_at,
+            "description": found_department.description,
+            "profile_picture": found_department.profile_picture,
+        },
+        "director": director_info
+    }
+    
+    
+def delete_director(department_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+    if not authorization:
+        raise HTTPException(status_code=401, detail="Authorization header missing")
+
+    if not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user_id = payload["sub"]
+    
+    # Verify user is admin
+    found_user = db.query(Users).filter(Users.user_id == user_id, Users.role == "administrative").first()
+    if not found_user:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="You are not allowed to perform this action")
+    
+    # Find the department
+    department = db.query(Department).filter(Department.id == department_id).first()
+    if not department:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Department not found")
+    
+    if not department.director_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="No director assigned to this department")
+    
+    director_id = department.director_id
+    
+    # Remove director from department
+    department.director_id = None
+    db.commit()
+    
+    # Optionally delete the director user account
+    director = db.query(Users).filter(Users.user_id == director_id).first()
+    if director:
+        db.delete(director)
+        db.commit()
+    
+    return {"message": "Director removed successfully"}

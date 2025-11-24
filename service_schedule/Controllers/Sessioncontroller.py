@@ -90,12 +90,11 @@ def fetch_professors(authorization: str | None = Header(None), db: Session = Dep
 
     professors = (
         db.query(Users)
-        .options(joinedload(Users.subjects))  # Eager-load all subjects for each professor
+        .options(joinedload(Users.subjects)) 
         .filter(Users.role == "professor")
         .all()
     )
 
-    # --- Format result ---
     result = []
     for pr in professors:
         result.append({
@@ -178,11 +177,9 @@ def add_session(data: sessionschema, authorization: str | None = Header(None), d
     from datetime import datetime
     
     def parse_time(time_str):
-        """Convert 'HH:MM' string to datetime object for comparison"""
         return datetime.strptime(time_str, "%H:%M")
     
     def time_overlap(start1, end1, start2, end2):
-        """Check if two time ranges overlap"""
         s1 = parse_time(start1)
         e1 = parse_time(end1)
         s2 = parse_time(start2)
@@ -285,9 +282,7 @@ def fetch_sessions(id:int,authorization: str | None = Header(None),db: Session =
     
 
 def fetch_session_for_students(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
-    """
-    Retrieve sessions related to a student's class with start time, professor name, subject name, and room ID
-    """
+   
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid or missing authorization header")
 
@@ -299,7 +294,6 @@ def fetch_session_for_students(authorization: str | None = Header(None), db: Ses
 
     student_id = payload["sub"]
     
-    # Find the student and their class
     student = db.query(Users).filter(
         Users.user_id == student_id,
         Users.role == "student"
@@ -311,7 +305,6 @@ def fetch_session_for_students(authorization: str | None = Header(None), db: Ses
     if not student.class_id:
         raise HTTPException(status_code=404, detail="Student is not assigned to any class")
     
-    # Fetch sessions for the student's class with joined data
     sessions = (
         db.query(Session)
         .options(
@@ -323,7 +316,7 @@ def fetch_session_for_students(authorization: str | None = Header(None), db: Ses
         .all()
     )
     
-    # Format the response
+   
     result = []
     for session in sessions:
         session_data = {
@@ -345,9 +338,7 @@ def fetch_session_for_students(authorization: str | None = Header(None), db: Ses
 
 
 def fetch_professor_sessions(authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
-    """
-    Retrieve all sessions assigned to a professor with class name, subject name, and room details
-    """
+
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid or missing authorization header")
 
@@ -359,7 +350,6 @@ def fetch_professor_sessions(authorization: str | None = Header(None), db: Sessi
 
     professor_id = payload["sub"]
     
-    # Find the professor
     professor = db.query(Users).filter(
         Users.user_id == professor_id,
         Users.role == "professor"
@@ -368,7 +358,7 @@ def fetch_professor_sessions(authorization: str | None = Header(None), db: Sessi
     if not professor:
         raise HTTPException(status_code=403, detail="Professor not found or unauthorized")
     
-    # Fetch sessions for this professor with joined data
+    
     sessions = (
         db.query(Session)
         .options(
@@ -380,7 +370,7 @@ def fetch_professor_sessions(authorization: str | None = Header(None), db: Sessi
         .all()
     )
     
-    # Format the response
+    
     result = []
     for session in sessions:
         session_data = {

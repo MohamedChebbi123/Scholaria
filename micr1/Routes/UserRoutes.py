@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, File, Form, UploadFile
-from Controllers.UserController import UserRegistration,user_login
+from fastapi import APIRouter, Depends, File, Form, UploadFile, Header
+from Controllers.UserController import UserRegistration,user_login,change_password
 from Database.connection import connect_databse
 from sqlalchemy.orm import Session
 from Schemas.userlogin import userlogin
@@ -39,4 +39,13 @@ def register_as_a_user(
 @router.post("/user_login")
 def login_as_a_user(cred:userlogin,db:Session=Depends(connect_databse)):
     return user_login(cred,db)
+
+@router.put("/change_password")
+def change_user_password(
+    old_password: str = Form(...),
+    new_password: str = Form(...),
+    authorization: str = Header(None),
+    db: Session = Depends(connect_databse)
+):
+    return change_password(old_password, new_password, authorization, db)
 

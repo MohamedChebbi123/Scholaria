@@ -76,7 +76,7 @@ async def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_
             if  found_class:
                new_user.class_id=found_class.id
             
-            # Send credentials email to the user
+            
             try:
                 await send_credentials_email(
                     email=row["email"],
@@ -87,7 +87,7 @@ async def add_users(file: UploadFile = Form(...), db: Session = Depends(connect_
                 emails_sent += 1
             except Exception as email_error:
                 print(f"Failed to send email to {row['email']}: {str(email_error)}")
-                # Continue even if email fails
+                
         
         db.commit()
         return {

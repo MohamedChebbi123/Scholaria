@@ -73,3 +73,47 @@ def user_login(cred:userlogin,db:Session=Depends(connect_databse)):
         "verification" : found_user.isverified,
         "message": f"{found_user.role} logged in successfully"
     }
+    
+
+def change_password(
+    old_password: str = Form(...),
+    new_password: str = Form(...),
+    authorization: str = None,
+    db: Session = Depends(connect_databse)
+):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Invalid authorization header")
+    
+    token = authorization.split(" ")[1]
+    
+    # Import jwt_handler for token verification
+    from Utils.jwt_handler import verify_token
+    payload = verify_token(token)
+    
+    if not payload or "sub" not in payload:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    
+    user_id = payload["sub"]
+    
+    # Find the user
+    found_user = db.query(Users).filter(Users.user_id == user_id).first()
+    
+    if not found_user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Verify old password
+    if not verify_password(old_password, found_user.password_hashed):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    
+    # Validate new password
+    if len(new_password) < 7:
+        raise HTTPException(status_code=400, detail="New password must be at least 7 characters")
+    
+    # Hash and update password
+    hashed_password = hash_password(new_password)
+    found_user.password_hashed = hashed_password
+    
+    db.commit()
+    
+    return {"message": "Password changed successfully"}
+    
