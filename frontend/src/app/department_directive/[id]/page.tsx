@@ -70,6 +70,11 @@ export default function ClassDetailsPage() {
   const [ratrapages, setRatrapages] = useState<RatrapageData[]>([])
   const [loading, setLoading] = useState(true)
   const [role, setRole] = useState<string | null>(null)
+  
+  // Statistics states
+  const [showStatistics, setShowStatistics] = useState(false)
+  const [statistics, setStatistics] = useState<any>(null)
+  const [loadingStats, setLoadingStats] = useState(false)
 
   const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   const START_HOUR = 8.5 // 8:30
@@ -143,6 +148,36 @@ export default function ClassDetailsPage() {
       console.error(err)
       console.log("Error fetching ratrapages")
     }
+  }
+
+  const fetchStatistics = async () => {
+    setLoadingStats(true)
+    try {
+      const token = localStorage.getItem("token")
+      if (!token) return
+
+      const res = await fetch(`http://127.0.0.1:8006/class/${id}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+      if (res.ok) {
+        const data = await res.json()
+        setStatistics(data)
+        setShowStatistics(true)
+      } else {
+        alert("Failed to fetch statistics")
+      }
+    } catch (err) {
+      console.error("Error fetching statistics:", err)
+      alert("Error fetching statistics")
+    } finally {
+      setLoadingStats(false)
+    }
+  }
+
+  const getAbsenceRateColor = (rate: number) => {
+    if (rate < 10) return "text-green-600 bg-green-50"
+    if (rate < 20) return "text-yellow-600 bg-yellow-50"
+    return "text-red-600 bg-red-50"
   }
 
   const renderSchedule = () => {
@@ -284,6 +319,13 @@ export default function ClassDetailsPage() {
               <h1 className="text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-blue-800 to-purple-800">
                 {classInfo.name}
               </h1>
+              <button
+                onClick={fetchStatistics}
+                disabled={loadingStats}
+                className="mt-4 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-semibold px-6 py-3 rounded-lg transition-all shadow-md hover:shadow-lg disabled:opacity-50"
+              >
+                {loadingStats ? "Loading..." : showStatistics ? "Hide Statistics" : "📊 View Statistics"}
+              </button>
             </div>
 
             <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
@@ -318,6 +360,138 @@ export default function ClassDetailsPage() {
               </div>
             </div>
           </div>
+
+          {/* Statistics Section */}
+          {showStatistics && statistics && (
+            <div className="mb-8">
+              <div className="flex justify-between items-center mb-4">
+                <h2 className="text-3xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-gray-800 via-indigo-800 to-purple-800 text-center flex-1">
+                  Class Statistics
+                </h2>
+                <button
+                  onClick={() => setShowStatistics(false)}
+                  className="text-gray-500 hover:text-gray-700 font-semibold"
+                >
+                  ✕ Close
+                </button>
+              </div>
+
+              {/* Overview Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm text-gray-600">Total Students</p>
+                    <span className="text-2xl">👥</span>
+                  </div>
+                  <p className="text-3xl font-bold text-blue-600">{statistics.total_students}</p>
+                  <p className="text-xs text-gray-500 mt-1">Capacity: {statistics.capacity}</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm text-gray-600">Total Sessions</p>
+                    <span className="text-2xl">📅</span>
+                  </div>
+                  <p className="text-3xl font-bold text-indigo-600">{statistics.total_sessions}</p>
+                  <p className="text-xs text-gray-500 mt-1">Scheduled classes</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm text-gray-600">Total Absences</p>
+                    <span className="text-2xl">📊</span>
+                  </div>
+                  <p className="text-3xl font-bold text-orange-600">{statistics.total_absences}</p>
+                  <p className="text-xs text-gray-500 mt-1">Recorded absences</p>
+                </div>
+
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm text-gray-600">Absence Rate</p>
+                    <span className="text-2xl">📈</span>
+                  </div>
+                  <p className={`text-3xl font-bold ${statistics.absence_rate < 10 ? 'text-green-600' : statistics.absence_rate < 20 ? 'text-yellow-600' : 'text-red-600'}`}>
+                    {statistics.absence_rate}%
+                  </p>
+                  <p className="text-xs text-gray-500 mt-1">Overall rate</p>
+                </div>
+              </div>
+
+              {/* Student Absence Statistics */}
+              {statistics.student_absence_stats && statistics.student_absence_stats.length > 0 && (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-6">
+                  <div className="px-6 py-4 bg-gradient-to-r from-blue-50 to-indigo-50 border-b border-gray-200">
+                    <h3 className="text-xl font-bold text-gray-800">Student Absence Statistics</h3>
+                  </div>
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-gray-200">
+                      <thead className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+                        <tr>
+                          <th className="px-6 py-3 text-left text-xs font-semibold uppercase">Student</th>
+                          <th className="px-6 py-3 text-center text-xs font-semibold uppercase">Absences</th>
+                          <th className="px-6 py-3 text-center text-xs font-semibold uppercase">Rate</th>
+                          <th className="px-6 py-3 text-center text-xs font-semibold uppercase">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-gray-200">
+                        {statistics.student_absence_stats.map((student: any, index: number) => (
+                          <tr key={student.user_id} className={index % 2 === 1 ? 'bg-gray-50' : 'bg-white'}>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm font-medium text-gray-900">{student.name}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-center">
+                              <span className="text-lg font-bold text-gray-900">{student.absence_count}</span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-center">
+                              <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-semibold ${getAbsenceRateColor(student.absence_rate)}`}>
+                                {student.absence_rate}%
+                              </span>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-center">
+                              {student.absence_rate < 10 ? (
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">
+                                  ✓ Good
+                                </span>
+                              ) : student.absence_rate < 20 ? (
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-800">
+                                  ⚠ Warning
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800">
+                                  ✕ Critical
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Subject Distribution */}
+              {statistics.subjects && statistics.subjects.length > 0 && (
+                <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                  <h3 className="text-xl font-bold text-gray-800 mb-4">Subject Distribution</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {statistics.subjects.map((subject: any) => (
+                      <div key={subject.subject_id} className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-lg p-5 border border-purple-200">
+                        <div className="flex items-start justify-between mb-3">
+                          <h4 className="text-lg font-bold text-purple-700">{subject.subject_name}</h4>
+                          <span className="text-2xl">📚</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600">Sessions</span>
+                          <span className="text-2xl font-bold text-purple-600">{subject.session_count}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Students Section */}
           <div className="mb-8">

@@ -5,7 +5,7 @@ from Models.Classes import Classes
 from Models.Users import Users
 from Models.Subjects import Subjects
 from Utils.jwt_handler import verify_token
-from Utils.email_sender import send_absence_notification
+from Utils.email_sender import send_absence_notification, send_absence_request_accepted, send_absence_request_rejected
 from Schemas.absenceshcema import absenceschema
 from Database.connection import connect_databse
 from datetime import datetime
@@ -465,7 +465,7 @@ def fetch_requests( authorization: str | None = Header(None),db: Session = Depen
 
 
 
-def accept_demand(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+async def accept_demand(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
 
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid authorization header")
@@ -495,15 +495,33 @@ def accept_demand(demande_id: int,authorization: str | None = Header(None),db: S
     if not absence:
         raise HTTPException(status_code=404, detail="Absence not found")
 
+    # Get student and session information for email
+    student = absence.user
+    session = absence.session
+    class_info = absence.class_
+
     demande.is_accepted = True
     absence.is_absent = False
 
     db.commit()
 
+    # Send email notification to student
+    try:
+        await send_absence_request_accepted(
+            email=student.email,
+            student_name=f"{student.first_name} {student.last_name}",
+            class_name=class_info.name,
+            subject=session.subject.subject_name if session and session.subject else "Unknown",
+            date=absence.date.strftime("%Y-%m-%d") if absence.date else "Unknown"
+        )
+    except Exception as e:
+        print(f"Failed to send acceptance email: {str(e)}")
+        # Don't fail the request if email fails
+
     return {"message": "Demande accepted and absence updated"}
 
 
-def reject_demand(demande_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
+async def reject_demand(demande_id: int, authorization: str | None = Header(None), db: Session = Depends(connect_databse)):
 
     if not authorization or not authorization.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Invalid authorization header")
@@ -528,6 +546,26 @@ def reject_demand(demande_id: int, authorization: str | None = Header(None), db:
     demande = db.query(Demande).filter(Demande.demande_id == demande_id).first()
     if not demande:
         raise HTTPException(status_code=404, detail="Demande not found")
+
+    # Get student and session information for email before deletion
+    absence = db.query(Absence).filter(Absence.id == demande.absence_id).first()
+    if absence:
+        student = absence.user
+        session = absence.session
+        class_info = absence.class_
+        
+        # Send email notification to student
+        try:
+            await send_absence_request_rejected(
+                email=student.email,
+                student_name=f"{student.first_name} {student.last_name}",
+                class_name=class_info.name,
+                subject=session.subject.subject_name if session and session.subject else "Unknown",
+                date=absence.date.strftime("%Y-%m-%d") if absence.date else "Unknown"
+            )
+        except Exception as e:
+            print(f"Failed to send rejection email: {str(e)}")
+            # Don't fail the request if email fails
 
     # Delete the demande
     db.delete(demande)

@@ -67,12 +67,12 @@ def fetch_requests_for_director(authorization: str | None = Header(None),db: Ses
     return fetch_requests(authorization,db)
 
 @router.post("/accept_absence/{demande_id}")
-def accept_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
-    return accept_demand(demande_id,authorization,db)
+async def accept_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return await accept_demand(demande_id,authorization,db)
 
 @router.post("/reject_absence/{demande_id}")
-def reject_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
-    return reject_demand(demande_id,authorization,db)
+async def reject_student_absence(demande_id: int,authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
+    return await reject_demand(demande_id,authorization,db)
 
 @router.get("/student_absence_history/{session_id}")
 def get_student_absence_history(session_id: int, authorization: str | None = Header(None),db: Session = Depends(connect_databse)):
