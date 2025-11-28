@@ -1290,10 +1290,3 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - SQLAlchemy for the powerful ORM
 - Cloudinary for image hosting services
 
-## 📞 Support
-
-For support, email support@scholaria.com or open an issue in the GitHub repository.
-
----
-
-**Built with ❤️ for educational institutions**
